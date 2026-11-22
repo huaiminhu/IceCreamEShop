@@ -3,6 +3,7 @@ using IceCreamEShop.Core.Common;
 using IceCreamEShop.Core.DTOs.Product;
 using IceCreamEShop.Service.Services.IServices;
 using IceCreamEShop.Web.ViewModels.Product;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IceCreamEShop.Web.Controllers
@@ -35,6 +36,7 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "EShop_Manager")]
         public async Task<IActionResult> ProductInfo(int id)
         {
             var dto = await _productService.GetProductAsync(id);
@@ -47,14 +49,14 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpGet]
-        //[Authorize(Roles = "EShop_Manager")]
+        [Authorize(Roles = "EShop_Manager")]
         public IActionResult CreateProduct()
         {
             return View();
         }
 
         [HttpPost]
-        //[Authorize(Roles = "EShop_Manager")]
+        [Authorize(Roles = "EShop_Manager")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateProduct(CreateProductViewModel model)
         {
@@ -75,6 +77,8 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "EShop_Manager")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateProduct(UpdateProductViewModel model) 
         {
             if (!ModelState.IsValid)
@@ -94,6 +98,8 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "EShop_Manager")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteProduct(int productId) 
         {
             var result = await _productService.DeleteProductAsync(productId);

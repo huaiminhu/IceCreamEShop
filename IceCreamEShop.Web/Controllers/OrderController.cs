@@ -2,6 +2,7 @@
 using IceCreamEShop.Core.DTOs.Order;
 using IceCreamEShop.Service.Services.IServices;
 using IceCreamEShop.Web.ViewModels.Order;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IceCreamEShop.Web.Controllers
@@ -21,6 +22,8 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles ="General_User")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateOrder([FromBody]CreateOrderViewModel model)
         {
             if (!ModelState.IsValid)
@@ -49,6 +52,7 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "General_User")]
         public async Task<IActionResult> OrderCreated(int id)
         {
             var dto = await _orderService.GetOrderInfoAsync(id);
@@ -61,6 +65,8 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles ="General_User")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> CancelOrder(int orderId)
         {
             var result = await _orderService.CancelOrderAsync(orderId);
@@ -72,6 +78,8 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles ="General_User")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Payment([FromBody]PaymentRequestViewModel model)
         {
             if (!ModelState.IsValid)
@@ -106,6 +114,7 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "General_User")]
         public async Task<IActionResult> LinePayConfirm([FromQuery] LinePayConfirmViewModel model)
         {
             var dto = _mapper.Map<LinePayConfirmDto>(model);
@@ -119,6 +128,8 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles ="EShop_Manager")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> PayByCash(int orderId)
         {
             var result = await _orderService.PayByCashAsync(orderId);
@@ -130,12 +141,14 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "General_User, EShop_Manager")]
         public IActionResult OrderFinished(int id)
         {
             return View();
         }
 
         [HttpGet]
+        [Authorize(Roles ="EShop_Manager")]
         public async Task<IActionResult> DisplayUnpaidOrder(string phoneNumber)
         {
             var dto = await _orderService.GetUnpaidOrderAsync(phoneNumber);
@@ -148,6 +161,7 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles ="General_User")]
         public async Task<IActionResult> MyOrders()
         {
             if (int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier).Value, out int userId))

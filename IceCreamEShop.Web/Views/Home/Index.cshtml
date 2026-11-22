@@ -1,4 +1,5 @@
-﻿@using IceCreamEShop.Web.ViewModels.Product
+﻿@using IceCreamEShop.Core.Enums
+@using IceCreamEShop.Web.ViewModels.Product
 @model IEnumerable<ProductViewModel>
 @{
     ViewData["Title"] = "線上冰店";
@@ -28,11 +29,22 @@
                             </div>
                         </div>
                         <div>
-                            <a asp-action="DisplayProduct" asp-controller="Product"
-                               asp-route-id="@product.ProductId"
-                               class="btn btn-primary bg-gradient border-0 form-control">
-                                商品詳細資訊
-                            </a>
+                            @if (User.IsInRole(UserRole.General_User.ToString()))
+                            {
+                                <a asp-action="DisplayProduct" asp-controller="Product"
+                                   asp-route-id="@product.ProductId"
+                                   class="btn btn-primary bg-gradient border-0 form-control">
+                                    商品詳細資訊
+                                </a>
+                            }
+                            @if (User.IsInRole(UserRole.EShop_Manager.ToString()))
+                            {
+                                    <a asp-action="ProductInfo" asp-controller="Product"
+                                       asp-route-id="@product.ProductId"
+                                       class="btn btn-primary bg-gradient border-0 form-control">
+                                        商品詳細資訊
+                                    </a>
+                            }
                         </div>
                     </div>
                 </div>

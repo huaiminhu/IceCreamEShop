@@ -2,8 +2,7 @@
 using IceCreamEShop.Core.DTOs.CartItem;
 using IceCreamEShop.Service.Services.IServices;
 using IceCreamEShop.Web.ViewModels.CartItem;
-using IceCreamEShop.Web.ViewModels.Product;
-using IceCreamEShop.Web.ViewModels.ShoppingCart;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IceCreamEShop.Web.Controllers
@@ -23,6 +22,7 @@ namespace IceCreamEShop.Web.Controllers
             _mapper = mapper;
         }
         [HttpGet]
+        [Authorize(Roles ="General_User")]
         public async Task<IActionResult> MyCart()
         {
             if (!int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out int userId))
@@ -39,6 +39,8 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles ="General_User")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddItem(CreateItemViewModel model)
         {
             if (!int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out int userId))
@@ -55,6 +57,8 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles ="General_User")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> RemoveItem([FromBody]List<RemoveItemViewModel> model)
         {
             if (!int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out int userId))

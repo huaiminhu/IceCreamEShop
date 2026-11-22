@@ -158,6 +158,7 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpGet]
+        [Authorize]
         public async Task<IActionResult> UserInfo()
         {
             if (int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out int userId))
@@ -177,6 +178,7 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateUser(UpdateUserViewModel model)
         {
@@ -215,6 +217,7 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangePasswd(ChangePasswdViewModel model)
         {
@@ -237,6 +240,7 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteUser()
         {

@@ -2,6 +2,7 @@ using AutoMapper;
 using IceCreamEShop.Service.Services.IServices;
 using IceCreamEShop.Web.Models;
 using IceCreamEShop.Web.ViewModels.Product;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
@@ -42,11 +43,7 @@ namespace IceCreamEShop.Web.Controllers
             return View(models);
         }
 
-        public IActionResult Privacy()
-        {
-            return View();
-        }
-
+        [Authorize(Roles = "EShop_Manager, Sys_Manager")]
         public IActionResult Admin()
         {
             return View();
