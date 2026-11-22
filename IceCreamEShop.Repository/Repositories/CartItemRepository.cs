@@ -1,6 +1,8 @@
-﻿using IceCreamEShop.Core.Entities;
+﻿using IceCreamEShop.Core.DTOs.CartItem;
+using IceCreamEShop.Core.Entities;
 using IceCreamEShop.Core.Interfaces;
 using IceCreamEShop.Repository.Data;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace IceCreamEShop.Repository.Repositories
@@ -22,14 +24,21 @@ namespace IceCreamEShop.Repository.Repositories
             _context.CartItems.Remove(cartItem);
         }
 
-        public async Task<List<CartItem>?> GetItemsByCartAsync(int shoppingCartId)
+        public async Task<List<GetCartItemDto>> GetItemsAsync(int accountId)
         {
-            return await _context.CartItems.AsNoTracking().Where(cis => cis.ShoppingCartId == shoppingCartId).ToListAsync();
+            return await _context.Database
+                .SqlQuery<GetCartItemDto>($"EXEC usp_GetCartItems @AccountId = {accountId}")
+                .ToListAsync();
         }
 
-        public async Task<CartItem?> GetItemAsync(int shoppingCartId, int productId)
+        public async Task<CartItem?> GetForUpdateAsync(int shoppingCartId, int productId)
         {
-            return await _context.CartItems.AsNoTracking().SingleOrDefaultAsync(c => c.ShoppingCartId == shoppingCartId && c.ProductId == productId);
+            return await _context.CartItems.SingleOrDefaultAsync(c => c.ShoppingCartId == shoppingCartId && c.ProductId == productId);
+        }
+
+        public void DeleteItems(IEnumerable<CartItem> items)
+        {
+            _context.CartItems.RemoveRange(items);
         }
     }
 }

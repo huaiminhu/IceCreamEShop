@@ -6,8 +6,8 @@ namespace IceCreamEShop.Service.Services.IServices
     {
         Task<int> CreateOrderAsync(CreateOrderDto dto);
         Task<int> CancelOrderAsync(int orderId);
-        Task<GetOrderDto?> GetOrderInfoAsync(int orderId);
-        Task<UnpaidOrderDto?> GetUnpaidOrderAsync(string phoneNumber);
+        Task<List<GetOrderItemDto>> GetOrderInfoAsync(int orderId);
+        Task<List<UnpaidOrderDto>> GetUnpaidOrderAsync(string phoneNumber);
         Task<List<UserOrderDto>> GetUserOrdersAsync(int userId);
         Task<int> PayByCashAsync(int orderId);
         Task<string?> PaymentRequestAsync(string provider, PaymentRequestDto dto);

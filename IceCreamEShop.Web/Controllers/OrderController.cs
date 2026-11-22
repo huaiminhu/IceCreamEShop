@@ -1,13 +1,8 @@
 ﻿using AutoMapper;
 using IceCreamEShop.Core.DTOs.Order;
-using IceCreamEShop.Service.Services;
 using IceCreamEShop.Service.Services.IServices;
 using IceCreamEShop.Web.ViewModels.Order;
-using IceCreamEShop.Web.ViewModels.Product;
-using IceCreamEShop.Web.ViewModels.ShoppingCart;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using System.Threading.Tasks;
 
 namespace IceCreamEShop.Web.Controllers
 {
@@ -32,13 +27,25 @@ namespace IceCreamEShop.Web.Controllers
             {
                 return BadRequest(ModelState);
             }
+            if (!int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out int userId))
+            {
+                return BadRequest();
+            }
+            var cart = await _shoppingCartService.GetCartAsync(userId);
+            if (cart == null)
+            {
+                return BadRequest("訂單建立失敗！");
+            }
+
             var orderDto = _mapper.Map<CreateOrderDto>(model);
+            orderDto.UserAccountId = userId;
+            orderDto.PaymentAmount = cart.TotalPrice;
             var result = await _orderService.CreateOrderAsync(orderDto);
             if(result == 0)
             {
                 return BadRequest("訂單建立失敗！");
             }
-            return Json(new { successful = true, message = "訂單建立成功！" });
+            return Json(new { orderId = result, message = "訂單建立成功！" });
         }
 
         [HttpGet]
@@ -49,18 +56,14 @@ namespace IceCreamEShop.Web.Controllers
             {
                 return NotFound();
             }
-            var model = _mapper.Map<GetOrderViewModel>(dto);
+            var model = _mapper.Map<List<GetOrderItemViewModel>>(dto);
             return View(model);
         }
 
         [HttpPost]
-        public async Task<IActionResult> CancelOrder()
+        public async Task<IActionResult> CancelOrder(int orderId)
         {
-            if (!int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out int userId))
-            {
-                return BadRequest("訂單取消失敗！");
-            }
-            var result = await _orderService.CancelOrderAsync(userId);
+            var result = await _orderService.CancelOrderAsync(orderId);
             if (result == 0) 
             {
                 return BadRequest("訂單取消失敗！");
@@ -75,9 +78,22 @@ namespace IceCreamEShop.Web.Controllers
             {
                 return BadRequest();
             }
+            var orderId = int.Parse(model.OrderId);
+            var order = await _orderService.GetOrderInfoAsync(orderId);
+            if (order == null)
+            {
+                return BadRequest();
+            }
             var dto = _mapper.Map<PaymentRequestDto>(model);
-            dto.RedirectUrls.ConfirmUrl = "https://localhost:44347/Order/LinePayConfirm";
-            dto.RedirectUrls.CancelUrl = "https://localhost:44347/Order/OrderCreated";
+            var amount = order.First();
+            dto.Amount = amount.PaymentAmount;
+            if(dto.Packages != null)
+            {
+                foreach (var package in dto.Packages)
+                {
+                    package.Amount = amount.PaymentAmount;
+                }
+            }
             var result = await _orderService.PaymentRequestAsync(model.Provider, dto);
             if(result == "Unpaid")
             {
@@ -90,7 +106,7 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> LinePayConfirm(LinePayConfirmViewModel model)
+        public async Task<IActionResult> LinePayConfirm([FromQuery] LinePayConfirmViewModel model)
         {
             var dto = _mapper.Map<LinePayConfirmDto>(model);
             var isSuccess = await _orderService.ConfirmPaymentAsync(dto);
@@ -127,16 +143,20 @@ namespace IceCreamEShop.Web.Controllers
             {
                 return NotFound();
             }
-            var model = _mapper.Map<UnpaidOrderViewModel>(dto);
+            var model = _mapper.Map<List<UnpaidOrderViewModel>>(dto);
             return Ok(model);
         }
 
         [HttpGet]
-        public async Task<IActionResult> MyOrders(int userId)
+        public async Task<IActionResult> MyOrders()
         {
-            var dtos = await _orderService.GetUserOrdersAsync(userId);
-            var models = _mapper.Map<List<UserOrderViewModel>>(dtos);
-            return View(models);
+            if (int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier).Value, out int userId))
+            {
+                var dtos = await _orderService.GetUserOrdersAsync(userId);
+                var models = _mapper.Map<List<UserOrderViewModel>>(dtos);
+                return View(models);
+            }
+            return View();
         }
     }
 }

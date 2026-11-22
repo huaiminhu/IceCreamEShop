@@ -14,7 +14,9 @@ namespace IceCreamEShop.Web.Profiles
             CreateMap<GetOrderItemDto, GetOrderItemViewModel>();
             CreateMap<PaymentRequestViewModel, PaymentRequestDto>();
             CreateMap<LinePayConfirmViewModel, LinePayConfirmDto>();
-            CreateMap<LinePayPackageViewModel, LinePayPackageDto>();
+            CreateMap<LinePayPackageViewModel, LinePayPackageDto>()
+                .ForMember(dest => dest.Products, opt => opt.MapFrom(src => src.Products));
+            CreateMap<LinePayPackageItemsViewModel, LinePayPackageItemsDto>();
             CreateMap<UnpaidOrderDto, UnpaidOrderViewModel>();
             CreateMap<UserOrderDto, UserOrderViewModel>();
         }

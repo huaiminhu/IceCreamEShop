@@ -20,37 +20,28 @@ namespace IceCreamEShop.Service.Services
 
         public async Task<LoginResponseDto?> AuthenticateAsync(LoginRequestDto request)
         {
-            // 1. 取得使用者資訊, 以驗證是否有該使用者
             var user = await _unitOfWork.UserAccounts.GetByEmailAsync(request.Email);
             if (user == null) 
             {
                 return null;
             }
-
-            // 2. 驗證密碼
             bool isPasswordValid = BCrypt.Net.BCrypt.Verify(request.Passwd, user.EnPassword);
             if (!isPasswordValid)
             {
                 return null;
             }
-
-            // 3. 轉成 DTO 回傳
             var response = _mapper.Map<LoginResponseDto>(user);
             return response;
         }
 
         public async Task<RegisterResponseDto> RegisterAsync(RegisterRequestDto request)
         {
-            // 檢查 Email 是否已經註冊過
             bool isUnique = await _unitOfWork.UserAccounts.IsEmailUniqueAsync(request.Email);
             if (!isUnique)
             {
                 return new RegisterResponseDto { Message = "該 Email 已被註冊" };
             }
-
-            // 新增使用者
             var user = _mapper.Map<UserAccount>(request);
-            // 密碼雜湊處理
             user.EnPassword = BCrypt.Net.BCrypt.HashPassword(request.Passwd);
             _unitOfWork.UserAccounts.Create(user);
             var result = await _unitOfWork.CompleteAsync();
@@ -63,19 +54,11 @@ namespace IceCreamEShop.Service.Services
 
         public async Task<RegisterResponseDto> CreateUserByAdminAsync(RegisterRequestDto request, UserRole currentRole, UserRole targetRole)
         {
-            // 防止店家管理員自己把自己升級成系統管理員
-            if (targetRole == UserRole.Sys_Manager && currentRole == UserRole.EShop_Manager)
-            {
-                return new RegisterResponseDto { Message = "註冊失敗" };
-            }
-
             bool isUnique = await _unitOfWork.UserAccounts.IsEmailUniqueAsync(request.Email);
             if (!isUnique)
             {
                 return new RegisterResponseDto { IsSuccess = false, Message = "該 email 已被註冊" };
             }
-
-            // 根據後台管理員的選擇，動態傳入對應的角色
             var user = _mapper.Map<UserAccount>(request);
             user.EnPassword = BCrypt.Net.BCrypt.HashPassword(request.Passwd);
             user.UserRole = 1;
@@ -101,7 +84,7 @@ namespace IceCreamEShop.Service.Services
 
         public async Task<int> UpdateUserAsync(UpdateUserDto userDto)
         {
-            var user = await _unitOfWork.UserAccounts.GetByIdAsync(userDto.UserAccountId);
+            var user = await _unitOfWork.UserAccounts.GetForUpdateAsync(userDto.UserAccountId);
             if (user == null)
             {
                 return 0;
@@ -125,7 +108,7 @@ namespace IceCreamEShop.Service.Services
 
         public async Task<int> ChangePasswordAsync(ChangePasswdDto passwdDto)
         {
-            var user = await _unitOfWork.UserAccounts.GetByIdAsync(passwdDto.UserAccountId);
+            var user = await _unitOfWork.UserAccounts.GetForUpdateAsync(passwdDto.UserAccountId);
             if (user == null)
             {
                 return 0;
@@ -142,7 +125,7 @@ namespace IceCreamEShop.Service.Services
 
         public async Task<int> DeleteUserAsync(int id)
         {
-            var userDto = await _unitOfWork.UserAccounts.GetByIdAsync(id);
+            var userDto = await _unitOfWork.UserAccounts.GetForUpdateAsync(id);
             if (userDto == null)
             {
                 return 0;

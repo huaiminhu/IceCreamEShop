@@ -6,7 +6,7 @@
 
 @foreach (var order in Model)
 {
-    <div id="resultContainer" class="mt-4" style="display:none;">
+    <div id="resultContainer" class="w-50">
         <div class="card">
             <div class="card-body">
                 <h3>訂單資訊</h3>
@@ -22,7 +22,7 @@
             </div>
             <a asp-action="OrderCreated" asp-controller="Order"
                asp-route-id="@order.OrderInfoId"
-               class="btn btn-primary bg-gradient border-0 form-control">
+               class="btn btn-primary bg-gradient border-0 form-control w-25">
                 訂單詳細資訊
             </a>
         </div>

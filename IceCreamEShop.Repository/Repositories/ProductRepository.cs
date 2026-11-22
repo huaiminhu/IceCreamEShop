@@ -2,9 +2,7 @@
 using IceCreamEShop.Core.Entities;
 using IceCreamEShop.Core.Interfaces;
 using IceCreamEShop.Repository.Data;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using System.Linq;
 
 namespace IceCreamEShop.Repository.Repositories
 {
@@ -25,6 +23,16 @@ namespace IceCreamEShop.Repository.Repositories
             _context.Products.Remove(product);
         }
 
+        public async Task<(List<Product> Products, int totalCount)> GetProductsAsync(int pageNumber, int pageSize)
+        {
+            var totalCount = await _context.Products.CountAsync();
+            var products = await _context.Products
+                .FromSql($"EXEC usp_GetProducts @PageNumber = {pageNumber}, @PageSize = {pageSize}")
+                .AsNoTracking()
+                .ToListAsync();
+            return (products, totalCount);
+        }
+
         public async Task<PageObject<Product>?> GetPageProductsAsync(int pageNumber, int pageSize)
         {
             var query = _context.Products.AsNoTracking();
@@ -33,6 +41,7 @@ namespace IceCreamEShop.Repository.Repositories
 
             // 分頁計算並取得目前頁面的資料
             var items = await query
+                .OrderBy(p => p.ProductId)
                 .Skip((pageNumber - 1) * pageSize) // 跳過前面頁數的資料
                 .Take(pageSize)                   // 只取出目前頁面需要的筆數
                 .ToListAsync();
@@ -49,6 +58,12 @@ namespace IceCreamEShop.Repository.Repositories
         public async Task<Product?> GetByIdAsync(int id)
         {
             return await _context.Products.AsNoTracking()
+                .FirstOrDefaultAsync(p => p.ProductId == id);
+        }
+
+        public async Task<Product?> GetForUpdateAsync(int id)
+        {
+            return await _context.Products
                 .FirstOrDefaultAsync(p => p.ProductId == id);
         }
 

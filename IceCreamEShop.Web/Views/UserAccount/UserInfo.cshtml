@@ -83,9 +83,6 @@
                     $(this).text("儲存"); // 切換按鈕文字
                     isEditing = true;
                 } else {
-                    // 點擊「儲存」將發送 AJAX 到後端
-
-                    // 序列化表單資料
                     let formData = $("#accountForm").serialize();
                     let url = $("#accountForm").attr("action");
                     let token = $('input[name="__RequestVerificationToken"]').val();

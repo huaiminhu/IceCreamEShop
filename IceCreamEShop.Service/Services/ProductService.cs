@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using IceCreamEShop.Core.Common;
 using IceCreamEShop.Core.DTOs.Product;
 using IceCreamEShop.Core.Entities;
 using IceCreamEShop.Core.Interfaces;
@@ -30,9 +29,12 @@ namespace IceCreamEShop.Service.Services
 
         public async Task<int> DeleteProductAsync(int productId)
         {
-            var product = await _unitOfWork.Products.GetByIdAsync(productId);
-            var dto = _mapper.Map<Product>(product);
-            _unitOfWork.Products.Delete(dto);
+            var product = await _unitOfWork.Products.GetForUpdateAsync(productId);
+            if (product == null)
+            {
+                return 0;
+            }
+            _unitOfWork.Products.Delete(product);
             var result = await _unitOfWork.CompleteAsync();
             if(result < 1)
             {
@@ -41,22 +43,11 @@ namespace IceCreamEShop.Service.Services
             return result;
         }
 
-        public async Task<PageObject<ProductDto>?> GetPageProductsAsync(int pageNumber, int pageSize)
+        public async Task<(List<ProductDto> dtos, int totalCount)> GetPageProductsAsync(int pageNumber, int pageSize)
         {
-            var products = await _unitOfWork.Products.GetPageProductsAsync(pageNumber, pageSize);
-            if(products == null)
-            {
-                return null;
-            }
-            var dtos = _mapper.Map<IEnumerable<ProductDto>>(products.Items);
-            var response = new PageObject<ProductDto>
-            {
-                Items = dtos, 
-                TotalCount = products.TotalCount, 
-                PageNumber = products.PageNumber, 
-                PageSize = products.PageSize
-            };
-            return response;
+            var(products, totalCount) = await _unitOfWork.Products.GetProductsAsync(pageNumber, pageSize);
+            var dtos = _mapper.Map<List<ProductDto>>(products);
+            return (dtos, totalCount);
         }
 
         public async Task<ProductDto?> GetProductAsync(int id)
@@ -72,7 +63,7 @@ namespace IceCreamEShop.Service.Services
 
         public async Task<int> UpdateProductAsync(UpdateProductDto dto)
         {
-            var existProduct = await _unitOfWork.Products.GetByIdAsync(dto.ProductId);
+            var existProduct = await _unitOfWork.Products.GetForUpdateAsync(dto.ProductId);
             if (existProduct == null)
             {
                 return 0;

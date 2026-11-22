@@ -9,6 +9,7 @@ namespace IceCreamEShop.Service.Profiles
         public CartItemProfile()
         {
             CreateMap<CreateItemDto, CartItem>();
+            CreateMap<CartItem, DisplayItemDto>();
         }
     }
 }

@@ -7,7 +7,8 @@ namespace IceCreamEShop.Service.Services.IServices
     public interface IShoppingCartService
     {
         Task<int> AddItemToCartAsync(int userAccountId, CreateItemDto dto); 
-        Task<GetCartDto?> GetCartAsync(int userAccountId);
+        Task<DisplayCartItemsDto> GetCartAsync(int userAccountId);
         Task<int> PutItemsAwayFromCartAsync(int userAccountId, List<RemoveItemDto> dto);
+        Task<int> ClearCartAsync(int userAccountId);
     }
 }

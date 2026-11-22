@@ -49,7 +49,7 @@ CREATE TABLE OrderInfo (
 	OrderInfoId INT PRIMARY KEY IDENTITY, 
 	UserAccountId INT NOT NULL,
 	PaymentAmount INT NOT NULL, 
-	PaymentProvider NVARCHAR(20) NOT NULL, 
+	PaymentProvider NVARCHAR(20) NULL, 
 	PaymentStatus INT NOT NULL, 
 	CONSTRAINT OI_UserAccount FOREIGN KEY(UserAccountId) REFERENCES UserAccount(UserAccountId)  
 );

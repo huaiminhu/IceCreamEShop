@@ -1,7 +1,5 @@
 ﻿using AutoMapper;
 using IceCreamEShop.Core.DTOs.CartItem;
-using IceCreamEShop.Core.DTOs.Product;
-using IceCreamEShop.Core.DTOs.ShoppingCart;
 using IceCreamEShop.Core.Entities;
 using IceCreamEShop.Core.Interfaces;
 using IceCreamEShop.Service.Services.IServices;
@@ -20,33 +18,17 @@ namespace IceCreamEShop.Service.Services
         public async Task<int> AddItemToCartAsync(int userAccountId, CreateItemDto dto)
         {
             var cart = await _unitOfWork.ShoppingCarts.GetByAccountIdAsync(userAccountId);
-            int cartId;
+            var cartItem = _mapper.Map<CartItem>(dto);
             if(cart == null)
             {
                 var newCart = new ShoppingCart { UserAccountId = userAccountId };
+                cartItem.ShoppingCart = newCart;
                 _unitOfWork.ShoppingCarts.Create(newCart);
-                await _unitOfWork.CompleteAsync();
-                cartId = newCart.ShoppingCartId;
             }
             else
             {
-                cartId = cart.ShoppingCartId;
+                cartItem.ShoppingCartId = cart.ShoppingCartId;
             }
-
-            var cartItem = _mapper.Map<CartItem>(dto);
-            cartItem.ShoppingCartId = cartId;
-            var product = await _unitOfWork.Products.GetByIdAsync(cartItem.ProductId);
-            if (product == null)
-            {
-                return 0;
-            }
-            if (product.Quantity - cartItem.Quantity < 0)
-            {
-                return 0;
-            }
-            product.Quantity -= cartItem.Quantity;
-            product.UpdatedAt = DateTime.Now;
-            _unitOfWork.Products.Update(product);
             _unitOfWork.CartItems.Create(cartItem);
             
             var result = await _unitOfWork.CompleteAsync();
@@ -57,37 +39,47 @@ namespace IceCreamEShop.Service.Services
             return result;
         }
 
-        public async Task<GetCartDto?> GetCartAsync(int userAccountId)
+        public async Task<DisplayCartItemsDto> GetCartAsync(int userAccountId)
         {
-            var cart = await _unitOfWork.ShoppingCarts.GetByAccountIdAsync(userAccountId);
-            if(cart == null)
+            var items = await _unitOfWork.CartItems.GetItemsAsync(userAccountId);
+            var totalPrice = 0;
+            foreach(var it in items)
             {
-                return null;
+                totalPrice += it.Quantity * it.ProductPrice;
             }
-            var cartItems = await _unitOfWork.CartItems.GetItemsByCartAsync(cart.ShoppingCartId);
-            if(cartItems == null)
-            {
-                return null;
-            }
-            var cartItemsDto = new List<DisplayItemDto>();
-            int totalPrice = 0;
-            foreach (var it in cartItems)
-            {
-                var product = await _unitOfWork.Products.GetByIdAsync(it.ProductId);
-                if (product == null)
-                {
-                    return null;
-                }
-                var dto = new DisplayItemDto();
-                var productDto = _mapper.Map<ProductDto>(product);
-                dto.DisplayedItem = productDto;
-                dto.ItemQuantity = it.Quantity;
-                totalPrice += (it.Quantity * productDto.ProductPrice);
-                cartItemsDto.Add(dto);
-            }
-            var cartDto = _mapper.Map<GetCartDto>(cart);
-            cartDto.CartItems = cartItemsDto;
-            return cartDto;
+            var dto = new DisplayCartItemsDto { Items = items, TotalPrice = totalPrice };
+            return dto;
+
+            //var cart = await _unitOfWork.ShoppingCarts.GetByAccountIdAsync(userAccountId);
+            //if(cart == null)
+            //{
+            //    return null;
+            //}
+            //var cartItems = await _unitOfWork.CartItems.GetItemsByCartAsync(cart.ShoppingCartId);
+            //if(cartItems == null)
+            //{
+            //    return null;
+            //}
+            //var cartItemsDto = new List<DisplayItemDto>();
+            //int totalPrice = 0;
+            //foreach (var it in cartItems)
+            //{
+            //    var product = await _unitOfWork.Products.GetByIdAsync(it.ProductId);
+            //    if (product == null)
+            //    {
+            //        return null;
+            //    }
+            //    var dto = new DisplayItemDto();
+            //    var productDto = _mapper.Map<ProductDto>(product);
+            //    dto.DisplayedItem = productDto;
+            //    dto.ItemQuantity = it.Quantity;
+            //    totalPrice += (it.Quantity * productDto.ProductPrice);
+            //    cartItemsDto.Add(dto);
+            //}
+            //var cartDto = _mapper.Map<GetCartDto>(cart);
+            //cartDto.CartItems = cartItemsDto;
+            //cartDto.TotalPrice = totalPrice;
+            //return cartDto;
         }
 
         public async Task<int> PutItemsAwayFromCartAsync(int userAccountId, List<RemoveItemDto> dto)
@@ -100,15 +92,7 @@ namespace IceCreamEShop.Service.Services
             
             foreach(var it in dto)
             {
-                var product = await _unitOfWork.Products.GetByIdAsync(it.ProductId);
-                if (product == null)
-                {
-                    return 0;
-                }
-                product.Quantity += it.Quantity;
-                product.UpdatedAt = DateTime.Now;
-                _unitOfWork.Products.Update(product);
-                var cartItem = await _unitOfWork.CartItems.GetItemAsync(cart.ShoppingCartId, it.ProductId);
+                var cartItem = await _unitOfWork.CartItems.GetForUpdateAsync(cart.ShoppingCartId, it.ProductId);
                 if(cartItem == null)
                 {
                     return 0;
@@ -117,6 +101,20 @@ namespace IceCreamEShop.Service.Services
             }
             
             return await _unitOfWork.CompleteAsync();
+        }
+
+        public async Task<int> ClearCartAsync(int userAccountId)
+        {
+            var result = await _unitOfWork.ShoppingCarts.ClearCartAsync(userAccountId);
+            return result;
+            //var cart = await _unitOfWork.ShoppingCarts.GetForUpdateAsync(userAccountId);
+            //if(cart == null)
+            //{
+            //    return 0;
+            //}
+            //_unitOfWork.CartItems.DeleteItems(cart.CartItems);
+            //_unitOfWork.ShoppingCarts.Delete(cart);
+            //return await _unitOfWork.CompleteAsync();
         }
     }
 }

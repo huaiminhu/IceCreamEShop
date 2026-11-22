@@ -2,54 +2,58 @@
     ViewData["Title"] = "線上冰店 - 門店管理員首頁";
 }
 @using IceCreamEShop.Web.ViewModels.Order
-@model UnpaidOrderViewModel
+@model IEnumerable<UnpaidOrderViewModel>
 
 <form id="unpaidOrderQueryForm" method="post" asp-controller="Order" asp-action="DisplayUnpaidOrder">
     <div class="form-group">
         <label>未付款訂單查詢: </label>
         <br>
-        <input asp-for="PhoneNumber" class="w-25 form-control" placeholder="請輸入顧客電話號碼">
-        <br>
-        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+        <input type="text" id="phoneNumber" class="w-25 form-control" placeholder="請輸入顧客電話號碼">
     </div>
-    <button id="goSearchOrder" type="button" class="btn btn-info"></button>
+    <button id="goSearchOrder" type="button" class="btn btn-info">查詢</button>
 </form>
 
-<div id="resultContainer" class="mt-4" style="display:none;">
-    <div class="card">
-        <div class="card-body">
-            <h3>訂單資訊</h3>
-            <input type="hidden" id="resOrderId" value="" />
-            <p>顧客名稱：<span id="resUserName"></span></p>
-            <p>電話號碼：<span id="resPhoneNumber"></span></p>
-            <p>金額：<span id="resAmount"></span></p>
-        </div>
-        <form id="paymentForm" method="post" asp-controller="Order" asp-action="PayByCash">
-            <button type="button" id="goToPay" class="btn btn-primary btn-lg w-100">
-                點此完成付款
-            </button>
-        </form>
-    </div>
-</div>
-<div id="errorMsg" class="text-danger mt-2"></div>
+<div id="searchResultList"></div>
 
-@section Script{
+@section Scripts{
     <script src="https://jquery.com"></script>
     <script>
         $(document).ready(function(){
             $("#goSearchOrder").click(function(){
-                var phoneNumber = $("#PhoneNumber").val();
+                var phoneNumber = $("#phoneNumber").val();
                 var searchUrl = $("#unpaidOrderQueryForm").attr("action");
                 $.ajax({
                     url: searchUrl,
                     type: "GET",
-                    data: phoneNumber,
+                    data: {phoneNumber : phoneNumber},
                     success: function(response){
-                        $("#resOrderId").val(response.OrderInfoId);
-                        $('#resUserName').text(response.UserName);
-                        $('#resPhoneNumber').text(response.PhoneNumber);
-                        $('#resAmount').text(response.PaymentAmount);
-                        $('#resultContainer').show();
+                        if (response && response.length > 0) {
+                            $.each(response, function(index, order){
+                                var name = "";
+                                if(order.userName){
+                                    name = order.userName;
+                                }
+                                var cardHtml =
+                                    '<div class="mt-4" data-order-id="' + order.orderInfoId + '">' +
+                                        '<div class="card">' +
+                                            '<div class="card-body">' +
+                                                '<h3>訂單資訊</h3>' +
+                                                '<p>顧客名稱：' + name + '</p>' +
+                                                '<p>電話號碼：' + phoneNumber + '</p>' +
+                                                '<p>金額：' + order.paymentAmount + '</p>' + 
+                                            '</div>' +
+                                            '<form method="post" action="/Order/PayByCash">' +
+                                                '<button type="button" class="btn btn-primary btn-lg w-25 btn-pay">' +
+                                                    '點此完成現金付款' +
+                                                '</button>' +
+                                            '</form>' +
+                                        '</div>' +
+                                    '</div>';
+                                $("#searchResultList").append(cardHtml);
+                            });
+                        } else {
+                            $("#searchResultList").html("<p class='text-danger mt-3'>查無未付款訂單</p>");
+                        }
                     },
                     error: function(xhr){
                         alert(xhr.responseText);
@@ -57,15 +61,17 @@
                 });
             });
 
-            $("#goToPay").click(function(){
-                var orderId = $("#resOrderId").val();
-                var payUrl = $("#paymentForm").attr("action");
+            $("#searchResultList").on("click", ".btn-pay", function(e){
+                var $button = $(this);
+                var orderId = $button.closest(".mt-4").data("order-id");
+                var payUrl = $button.closest("form").attr("action");
                 $.ajax({
                     url: payUrl, 
                     type: "POST", 
-                    data: orderId, 
+                    data: {orderId: orderId}, 
                     success: function(response){
-                        alert(response.message)
+                        alert(response.message);
+                        $button.closest(".mt-4").remove();
                     }, 
                     error: function(xhr){
                         alert(xhr.responseText);

@@ -1,4 +1,5 @@
-﻿using IceCreamEShop.Core.Entities;
+﻿using IceCreamEShop.Core.DTOs.CartItem;
+using IceCreamEShop.Core.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,9 +10,10 @@ namespace IceCreamEShop.Core.Interfaces
 {
     public interface ICartItemRepository
     {
-        Task<List<CartItem>?> GetItemsByCartAsync(int shoppingCartId);
+        Task<List<GetCartItemDto>> GetItemsAsync(int accountId);
         void Create(CartItem cartItem);
         void Delete(CartItem cartItem);
-        Task<CartItem?> GetItemAsync(int shoppingCartId, int productId);
+        Task<CartItem?> GetForUpdateAsync(int shoppingCartId, int productId);
+        void DeleteItems(IEnumerable<CartItem> items);
     }
 }

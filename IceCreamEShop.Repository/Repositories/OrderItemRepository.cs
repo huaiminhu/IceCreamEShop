@@ -1,4 +1,5 @@
-﻿using IceCreamEShop.Core.Entities;
+﻿using IceCreamEShop.Core.DTOs.Order;
+using IceCreamEShop.Core.Entities;
 using IceCreamEShop.Core.Interfaces;
 using IceCreamEShop.Repository.Data;
 using Microsoft.EntityFrameworkCore;
@@ -12,23 +13,17 @@ namespace IceCreamEShop.Repository.Repositories
         {
             _context = context;
         }
-        public void Create(OrderItem oitem)
+
+        public async Task<List<GetOrderItemDto>> GetItemsByOrderIdAsync(int orderId)
         {
-            _context.OrderItems.Add(oitem);
+            return await _context.Database
+                .SqlQuery<GetOrderItemDto>($"EXEC usp_GetOrderItems @OrderId = {orderId}")
+                .ToListAsync();
         }
 
-        public async Task<List<OrderItem>?> GetItemsByOrderIdAsync(int orderId)
+        public void DeleteItems(IEnumerable<OrderItem> items)
         {
-            return await _context.OrderItems.AsNoTracking().Where(i => i.OrderInfoId == orderId).ToListAsync();
-        }
-
-        public void Delete(int orderId) 
-        {
-            var ditems = _context.OrderItems.AsNoTracking().Where(i => i.OrderInfoId == orderId);
-            if (ditems.Any()) 
-            {
-                _context.OrderItems.RemoveRange(ditems);
-            }
+            _context.OrderItems.RemoveRange(items);
         }
     }
 }

@@ -32,9 +32,9 @@ namespace IceCreamEShop.Web.Controllers
             var cart = await _shoppingCartService.GetCartAsync(userId);
             if (cart == null)
             {
-                return BadRequest();
+                return View(new DisplayCartItemsViewModel());
             }
-            var model = _mapper.Map<GetCartViewModel>(cart);
+            var model = _mapper.Map<DisplayCartItemsViewModel>(cart);
             return View(model);
         }
 

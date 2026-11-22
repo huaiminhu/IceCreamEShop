@@ -9,8 +9,6 @@ namespace IceCreamEShop.Web.ViewModels.Order
         [Required]
         public string Id { get; set; } = null!;
         [Required]
-        public int Amount { get; set; }
-        [Required]
         public List<LinePayPackageItemsViewModel> Products { get; set; } = null!;
     }
 }

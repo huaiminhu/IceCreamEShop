@@ -6,10 +6,8 @@ using IceCreamEShop.Web.ViewModels.UserAccount;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
-using System.Threading.Tasks;
 
 namespace IceCreamEShop.Web.Controllers
 {
@@ -32,7 +30,7 @@ namespace IceCreamEShop.Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> LogIn(LoginViewModel model, bool rememberMe)
+        public async Task<IActionResult> LogIn(LoginViewModel model)
         {
             if (!ModelState.IsValid) 
             {
@@ -41,7 +39,6 @@ namespace IceCreamEShop.Web.Controllers
 
             var request = _mapper.Map<LoginRequestDto>(model);
 
-            // 1. 呼叫 BLL 驗證帳密
             var user = await _userAccountService.AuthenticateAsync(request);
             if (user == null)
             {
@@ -49,7 +46,7 @@ namespace IceCreamEShop.Web.Controllers
                 return View(model);
             }
 
-            // 2. 建立使用者的 Claims (權限與識別證內容)
+            // 建立使用者權限
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, user.UserAccountId.ToString()),
@@ -58,19 +55,13 @@ namespace IceCreamEShop.Web.Controllers
                 new Claim(ClaimTypes.Role, user.UserRole)
             };
 
-            // 3. 打包成身分識別證
+            // 打包身分識別證
             var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-            var authProperties = new AuthenticationProperties { IsPersistent = false }; 
-            if (rememberMe)
-            {
-                authProperties.IsPersistent = true; // 記住我功能
-            }
 
-            // 4. 寫入 Cookie，完成登入
+            // 寫入Cookie以完成登入
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
-                new ClaimsPrincipal(claimsIdentity),
-                authProperties);
+                new ClaimsPrincipal(claimsIdentity));
 
             if(user.UserRole == "General_User")
             {
@@ -242,10 +233,7 @@ namespace IceCreamEShop.Web.Controllers
                 }
                 return Ok();
             }
-            else
-            {
-                return BadRequest();
-            }
+            return BadRequest();
         }
 
         [HttpPost]
@@ -263,10 +251,7 @@ namespace IceCreamEShop.Web.Controllers
                 await HttpContext.SignOutAsync();
                 return Ok();
             }
-            else
-            {
-                return BadRequest();
-            }
+            return BadRequest();
         }
     }
 }

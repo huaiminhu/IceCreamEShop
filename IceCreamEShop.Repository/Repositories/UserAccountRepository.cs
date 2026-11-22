@@ -1,12 +1,7 @@
-﻿using IceCreamEShop.Core.DTOs.UserAccount;
-using IceCreamEShop.Core.Entities;
-using IceCreamEShop.Core.Enums;
+﻿using IceCreamEShop.Core.Entities;
 using IceCreamEShop.Core.Interfaces;
 using IceCreamEShop.Repository.Data;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Data;
 
 namespace IceCreamEShop.Repository.Repositories
 {
@@ -52,6 +47,12 @@ namespace IceCreamEShop.Repository.Repositories
         public void Delete(UserAccount user)
         {
             _context.UserAccounts.Remove(user);
+        }
+
+        public async Task<UserAccount?> GetForUpdateAsync(int id)
+        {
+            return await _context.UserAccounts
+                .FirstOrDefaultAsync(u => u.UserAccountId == id);
         }
     }
 }

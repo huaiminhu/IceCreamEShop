@@ -1,11 +1,9 @@
-using System.Diagnostics;
 using AutoMapper;
-using IceCreamEShop.Core.Common;
 using IceCreamEShop.Service.Services.IServices;
 using IceCreamEShop.Web.Models;
-using IceCreamEShop.Web.ViewModels.Order;
 using IceCreamEShop.Web.ViewModels.Product;
 using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics;
 
 namespace IceCreamEShop.Web.Controllers
 {
@@ -33,20 +31,15 @@ namespace IceCreamEShop.Web.Controllers
         {
             int pageSize = 20;
 
-            var dtos = await _productService.GetPageProductsAsync(pageNum, pageSize);
+            var(dtos, totalCount) = await _productService.GetPageProductsAsync(pageNum, pageSize);
             if (dtos == null)
             {
                 return NotFound();
             }
-            var models = _mapper.Map<IEnumerable<ProductViewModel>>(dtos.Items);
-            var products = new PageObject<ProductViewModel>
-            {
-                Items = models,
-                TotalCount = dtos.TotalCount,
-                PageNumber = dtos.PageNumber,
-                PageSize = dtos.PageSize
-            };
-            return View(products);
+            var models = _mapper.Map<List<ProductViewModel>>(dtos);
+            ViewBag.TotalCount = totalCount;
+            ViewBag.PageNumber = pageNum;
+            return View(models);
         }
 
         public IActionResult Privacy()

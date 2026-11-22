@@ -4,8 +4,8 @@
     {
         public int OrderInfoId { get; set; }
         public int PaymentAmount { get; set; }
-        public string PaymentProvider { get; set; } = null!;
+        //public string PaymentProvider { get; set; } = null!;
         public string UserName { get; set; } = null!;
-        public string PhoneNumber { get; set; } = null!;
+        //public string PhoneNumber { get; set; } = null!;
     }
 }

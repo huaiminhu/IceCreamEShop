@@ -11,7 +11,7 @@ public partial class OrderInfo
 
     public int PaymentAmount { get; set; }
 
-    public string PaymentProvider { get; set; } = null!;
+    public string? PaymentProvider { get; set; }
 
     public int PaymentStatus { get; set; }
 

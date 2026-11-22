@@ -1,13 +1,10 @@
 ﻿using AutoMapper;
 using IceCreamEShop.Core.Common;
 using IceCreamEShop.Core.DTOs.Order;
-using IceCreamEShop.Core.DTOs.Product;
 using IceCreamEShop.Core.Entities;
 using IceCreamEShop.Core.Interfaces;
 using IceCreamEShop.Service.Services.IServices;
 using Microsoft.Extensions.Options;
-using System.Text;
-using System.Text.Json;
 
 namespace IceCreamEShop.Service.Services
 {
@@ -30,64 +27,37 @@ namespace IceCreamEShop.Service.Services
 
         public async Task<int> CancelOrderAsync(int orderId)
         {
-            var order = await _unitOfWork.OrderInfos.GetByOrderIdAsync(orderId);
-            if (order == null)
-            {
-                return 0;
-            }
-            _unitOfWork.OrderInfos.Delete(order);
-            _unitOfWork.OrderItems.Delete(orderId);
-            return await _unitOfWork.CompleteAsync();
+            var result = await _unitOfWork.OrderInfos.CancelOrderAsync(orderId);
+            return result;
         }
 
         public async Task<int> CreateOrderAsync(CreateOrderDto dto)
         {
             var order = _mapper.Map<OrderInfo>(dto);
-            _unitOfWork.OrderInfos.Create(order);
-            await _unitOfWork.CompleteAsync();
-            
             foreach (var oit in dto.OrderItems)
             {
-                var orderItem = _mapper.Map<OrderItem>(oit);
-                orderItem.OrderInfoId = order.OrderInfoId;
-                var product = await _unitOfWork.Products.GetByIdAsync(oit.ProductId);
-                if (product == null)
+                var product = await _unitOfWork.Products.GetForUpdateAsync(oit.ProductId);
+                if (product != null)
                 {
-                    return 0;
+                    product.Quantity -= oit.Quantity;
+                    product.UpdatedAt = DateTime.UtcNow;
+                    _unitOfWork.Products.Update(product);
                 }
-                product.Quantity -= oit.Quantity;
-                product.UpdatedAt = DateTime.UtcNow;
-                _unitOfWork.Products.Update(product);
-                _unitOfWork.OrderItems.Create(orderItem);
             }
+            _unitOfWork.OrderInfos.Create(order);
             var result = await _unitOfWork.CompleteAsync();
-            return result;
+            if(result == 0)
+            {
+                return 0;
+            }
+            await _unitOfWork.ShoppingCarts.ClearCartAsync(order.UserAccountId);
+            return order.OrderInfoId;
         }
 
-        public async Task<GetOrderDto?> GetOrderInfoAsync(int orderId)
+        public async Task<List<GetOrderItemDto>> GetOrderInfoAsync(int orderId)
         {
-            var order = await _unitOfWork.OrderInfos.GetByOrderIdAsync(orderId);
-            if(order == null)
-            {
-                return null;
-            }
-            var orderItems = new List<GetOrderItemDto>();
-            foreach(var it in order.OrderItems)
-            {
-                var product = await _unitOfWork.Products.GetByIdAsync(it.ProductId);
-                if (product == null)
-                {
-                    return null;
-                }
-                var productDto = _mapper.Map<ProductDto>(product);
-                var dto = new GetOrderItemDto();
-                dto.ItemQuantity = it.Quantity;
-                dto.OrderItem = productDto;
-                orderItems.Add(dto);
-            }
-            var orderDto = _mapper.Map<GetOrderDto>(order);
-            orderDto.OrderItems = orderItems;
-            return orderDto;
+            var dtos = await _unitOfWork.OrderItems.GetItemsByOrderIdAsync(orderId);
+            return dtos;
         }
 
         public async Task<List<UserOrderDto>> GetUserOrdersAsync(int userId)
@@ -97,31 +67,38 @@ namespace IceCreamEShop.Service.Services
             return dtos;
         }
 
-        public async Task<UnpaidOrderDto?> GetUnpaidOrderAsync(string phoneNumber)
+        public async Task<List<UnpaidOrderDto>> GetUnpaidOrderAsync(string phoneNumber)
         {
-            var order = await _unitOfWork.OrderInfos.GetByPhoneNumberAsync(phoneNumber);
-            if(order == null)
-            {
-                return null;
-            }
-            var dto = _mapper.Map<UnpaidOrderDto>(order);
+            var dto = await _unitOfWork.OrderInfos.GetByPhoneNumberAsync(phoneNumber);
             return dto;
+            //if(order != null)
+            //{
+            //    var dto = _mapper.Map<List<UnpaidOrderDto>>(order);
+            //    return dto;
+            //}
+            //else 
+            //{
+            //    return null;
+            //}           
         }
 
         public async Task<int> PayByCashAsync(int orderId)
         {
-            var order = await _unitOfWork.OrderInfos.GetByOrderIdAsync(orderId);
-            if(order == null)
+            var order = await _unitOfWork.OrderInfos.GetForUpdateAsync(orderId);
+            if(order != null)
             {
-                return 0;
+                order.PaymentStatus = 1;
+                _unitOfWork.OrderInfos.Update(order);
+                return await _unitOfWork.CompleteAsync();
             }
-            order.PaymentStatus = 1;
-            _unitOfWork.OrderInfos.Update(order);
-            return await _unitOfWork.CompleteAsync();
+            return 0;
         }
         public async Task<string?> PaymentRequestAsync(string provider, PaymentRequestDto dto)
         {
-            var order = await _unitOfWork.OrderInfos.GetByOrderIdAsync(dto.OrderId);
+            dto.RedirectUrls.ConfirmUrl = "https://localhost:44347/Order/LinePayConfirm";
+            dto.RedirectUrls.CancelUrl = "https://localhost:44347/Order/OrderCreated";
+            var orderId = int.Parse(dto.OrderId);
+            var order = await _unitOfWork.OrderInfos.GetForUpdateAsync(orderId);
             if (order == null)
             {
                 return null;
@@ -129,60 +106,26 @@ namespace IceCreamEShop.Service.Services
 
             if (provider == "Line Pay")
             {
-                var paymentEndPoint = "/v4/payments/request";
-                var nonce = Guid.NewGuid().ToString();
-                var jsonBody = JsonSerializer.Serialize(dto);
-                var signature = LinePaySignUtility.CreateSignature(_settings.ChannelSecret, paymentEndPoint, jsonBody, nonce);
-                var request = new HttpRequestMessage(HttpMethod.Post, _settings.SandboxUrl + paymentEndPoint);
-                request.Headers.Add("X-LINE-ChannelId", _settings.ChannelId);
-                request.Headers.Add("X-LINE-Authorization-Nonce", nonce);
-                request.Headers.Add("X-LINE-Authorization", signature);
-                request.Content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
-                var response = await _httpClient.SendAsync(request);
-                var result = await response.Content.ReadAsStringAsync();
-                using var doc = JsonDocument.Parse(result);
-                var returnCode = doc.RootElement.GetProperty("returnCode").GetString();
-                return returnCode == "0000"? doc.RootElement.GetProperty("info").GetProperty("paymentUrl").GetProperty("web").GetString() : null;
-            }else if (provider == "Cash")
+                return await PayWithLinePay.PayAsync(_httpClient, _settings, dto);
+            }
+            else if (provider == "Cash")
             {   
                 order.PaymentProvider = "Cash";
                 _unitOfWork.OrderInfos.Update(order);
                 await _unitOfWork.CompleteAsync();
                 return "Unpaid";
             }
-            else
-            {
-                return null;
-            }
+            return null;
         }
 
         public async Task<bool> ConfirmPaymentAsync(LinePayConfirmDto dto)
         {
-            var order = await _unitOfWork.OrderInfos.GetByOrderIdAsync(dto.OrderId);
+            var order = await _unitOfWork.OrderInfos.GetForUpdateAsync(dto.OrderId);
             if (order == null)
             {
                 return false;
             }
-            var confirmEndPoint = $"/v4/payments/{dto.TransactionId}/confirm";
-            var nonce = Guid.NewGuid().ToString();
-            var confirmBody = new { amount = order.PaymentAmount, currency = "TWD" };
-            var jsonBody = JsonSerializer.Serialize(confirmBody);
-            var signature = LinePaySignUtility.CreateSignature(_settings.ChannelSecret, confirmEndPoint, jsonBody, nonce);
-            var request = new HttpRequestMessage(HttpMethod.Post, _settings.SandboxUrl + confirmEndPoint);
-            request.Headers.Add("X-LINE-ChannelId", _settings.ChannelId);
-            request.Headers.Add("X-LINE-Authorization-Nonce", nonce);
-            request.Headers.Add("X-LINE-Authorization", signature);
-            request.Content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
-
-            var response = await _httpClient.SendAsync(request);
-            if (!response.IsSuccessStatusCode) 
-            {
-                return false;
-            } 
-            var result = await response.Content.ReadAsStringAsync();
-            using var doc = JsonDocument.Parse(result);
-            var returnCode = doc.RootElement.GetProperty("returnCode").GetString();
-
+            var returnCode = await PayWithLinePay.ComfirmAsync(_httpClient, _settings, order, dto);
             if (returnCode == "0000")
             {
                 order.PaymentProvider = "Line Pay";
@@ -190,10 +133,7 @@ namespace IceCreamEShop.Service.Services
                 _unitOfWork.OrderInfos.Update(order);
                 return await _unitOfWork.CompleteAsync() > 0;
             }
-            else
-            {
-                return false;
-            }
+            return false;
         }
     }
 }

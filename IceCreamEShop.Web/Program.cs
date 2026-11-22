@@ -1,3 +1,4 @@
+using IceCreamEShop.Core.Common;
 using IceCreamEShop.Core.Interfaces;
 using IceCreamEShop.Repository.Data;
 using IceCreamEShop.Repository.Repositories;
@@ -36,6 +37,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddAutoMapper(cfg => { }, typeof(UserAccountProfile).Assembly,
     typeof(Program).Assembly);
 builder.Services.AddHttpClient();
+builder.Services.Configure<LinePaySettings>(builder.Configuration.GetSection("LinePaySettings"));
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

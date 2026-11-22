@@ -6,9 +6,7 @@ namespace IceCreamEShop.Web.ViewModels.Order
     public class PaymentRequestViewModel
     {
         [Required]
-        public int Amount { get; set; }
-        [Required]
-        public int OrderId { get; set; }
+        public string OrderId { get; set; } = null!;
         public List<LinePayPackageViewModel>? Packages { get; set; }
         [Required]
         public string Provider { get; set; } = null!;

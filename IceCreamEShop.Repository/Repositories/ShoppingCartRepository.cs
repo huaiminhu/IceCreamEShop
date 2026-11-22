@@ -21,7 +21,27 @@ namespace IceCreamEShop.Repository.Repositories
 
         public async Task<ShoppingCart?> GetByAccountIdAsync(int userAccountId)
         {
-            return await _context.ShoppingCarts.AsNoTracking().FirstOrDefaultAsync(c => c.UserAccountId == userAccountId);
+            return await _context.ShoppingCarts.AsNoTracking()
+                .Include(c => c.CartItems)
+                .FirstOrDefaultAsync(c => c.UserAccountId == userAccountId);
+        }
+
+        public async Task<ShoppingCart?> GetForUpdateAsync(int userAccountId)
+        {
+            return await _context.ShoppingCarts
+                .Include(c => c.CartItems)
+                .FirstOrDefaultAsync(c => c.UserAccountId == userAccountId);
+        }
+
+        public void Delete(ShoppingCart cart)
+        {
+            _context.ShoppingCarts.Remove(cart);
+        }
+
+        public async Task<int> ClearCartAsync(int userAccountId)
+        {
+            return await _context.Database
+                .ExecuteSqlAsync($"EXEC usp_ClearCart @AccountId = {userAccountId}");
         }
     }
 }

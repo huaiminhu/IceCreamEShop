@@ -8,6 +8,8 @@ namespace IceCreamEShop.Web.Profiles
     {
         public CartItemProfile()
         {
+            CreateMap<GetCartItemDto, GetCartItemViewModel>();
+            CreateMap<DisplayCartItemsDto, DisplayCartItemsViewModel>();
             CreateMap<CreateItemViewModel, CreateItemDto>();
             CreateMap<DisplayItemDto, DisplayItemViewModel>();
             CreateMap<RemoveItemViewModel, RemoveItemDto>();

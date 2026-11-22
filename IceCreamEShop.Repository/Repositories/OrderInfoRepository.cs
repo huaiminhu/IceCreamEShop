@@ -1,4 +1,5 @@
-﻿using IceCreamEShop.Core.Entities;
+﻿using IceCreamEShop.Core.DTOs.Order;
+using IceCreamEShop.Core.Entities;
 using IceCreamEShop.Core.Interfaces;
 using IceCreamEShop.Repository.Data;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +27,15 @@ namespace IceCreamEShop.Repository.Repositories
         {
             return await _context.OrderInfos.AsNoTracking()
                 .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.Product)
+                .FirstOrDefaultAsync(o => o.OrderInfoId == orderId);
+        }
+
+        public async Task<OrderInfo?> GetForUpdateAsync(int orderId)
+        {
+            return await _context.OrderInfos
+                .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.Product)
                 .FirstOrDefaultAsync(o => o.OrderInfoId == orderId);
         }
 
@@ -34,10 +44,14 @@ namespace IceCreamEShop.Repository.Repositories
             _context.OrderInfos.Update(order);
         }
 
-        public async Task<OrderInfo?> GetByPhoneNumberAsync(string phoneNumber)
+        public async Task<List<UnpaidOrderDto>> GetByPhoneNumberAsync(string phoneNumber)
         {
-            return await _context.OrderInfos.AsNoTracking()
-                .SingleOrDefaultAsync(o => o.PaymentStatus == 0 && o.UserAccount.PhoneNumber == phoneNumber);
+            return await _context.Database
+                .SqlQuery<UnpaidOrderDto>($"EXEC usp_GetOrderByPhoneNumber @PhoneNumber = {phoneNumber}")
+                .ToListAsync();
+            //return await _context.OrderInfos.AsNoTracking()
+            //    .Where(o => o.PaymentStatus == 0 && o.UserAccount.PhoneNumber == phoneNumber)
+            //    .ToListAsync();
         }
 
         public async Task<List<OrderInfo>> GetByUserIdAsync(int userId)
@@ -45,6 +59,12 @@ namespace IceCreamEShop.Repository.Repositories
             return await _context.OrderInfos.AsNoTracking()
                 .Where(o => o.UserAccountId == userId)
                 .ToListAsync();
+        }
+
+        public async Task<int> CancelOrderAsync(int orderId)
+        {
+            return await _context.Database
+                .ExecuteSqlAsync($"EXEC usp_CancelOrder @OrderId = {orderId}");
         }
     }
 }

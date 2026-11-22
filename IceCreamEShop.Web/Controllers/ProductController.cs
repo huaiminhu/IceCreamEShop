@@ -1,10 +1,9 @@
 ﻿using AutoMapper;
+using IceCreamEShop.Core.Common;
 using IceCreamEShop.Core.DTOs.Product;
 using IceCreamEShop.Service.Services.IServices;
 using IceCreamEShop.Web.ViewModels.Product;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Threading.Tasks;
 
 namespace IceCreamEShop.Web.Controllers
 {
@@ -63,29 +62,8 @@ namespace IceCreamEShop.Web.Controllers
             {
                 return View(model);
             }
-            var completeUrl = "";
-            string wwwRootPath = _webHostEnvironment.WebRootPath;
-            if(model.ProductPic != null)
-            {
-                //使用 Guid 重新命名檔案以避免主機上檔名重複衝突
-                string picFileName = Guid.NewGuid().ToString()
-                    + Path.GetExtension(model.ProductPic.FileName);
-
-                // 定義產品圖片資料夾路徑
-                string path = Path.Combine(wwwRootPath, "images");
-                if (!Directory.Exists(path))
-                {
-                    Directory.CreateDirectory(path);
-                }
-
-                // 上傳的檔案寫入伺服器硬碟
-                using (var fileStream = new FileStream(Path.Combine(path, picFileName), FileMode.Create))
-                {
-                    await model.ProductPic.CopyToAsync(fileStream);
-                }
-
-                completeUrl = "/images/" + picFileName;
-            }
+            using var stream = model.ProductPic?.OpenReadStream();
+            var completeUrl = await UploadPicture.GetUrlAsync(stream, model.ProductPic?.FileName, _webHostEnvironment.WebRootPath);
             var dto = _mapper.Map<ProductDto>(model);
             dto.ProductPicUrl = completeUrl;
             var request = await _productService.CreateProductAsync(dto);
@@ -103,26 +81,8 @@ namespace IceCreamEShop.Web.Controllers
             {
                 return BadRequest(ModelState);
             }
-            var completeUrl = "";
-            string wwwRootPath = _webHostEnvironment.WebRootPath;
-            if (model.ProductPic != null)
-            {
-                string picFileName = Guid.NewGuid().ToString()
-                    + Path.GetExtension(model.ProductPic.FileName);
-
-                string path = Path.Combine(wwwRootPath, "images");
-                if (!Directory.Exists(path))
-                {
-                    Directory.CreateDirectory(path);
-                }
-
-                using (var fileStream = new FileStream(Path.Combine(path, picFileName), FileMode.Create))
-                {
-                    await model.ProductPic.CopyToAsync(fileStream);
-                }
-
-                completeUrl = "/images/" + picFileName;
-            }
+            using var stream = model.ProductPic?.OpenReadStream();
+            var completeUrl = await UploadPicture.GetUrlAsync(stream, model.ProductPic?.FileName, _webHostEnvironment.WebRootPath);
             var dto = _mapper.Map<UpdateProductDto>(model);
             dto.ProductPicUrl = completeUrl;
             var request = await _productService.UpdateProductAsync(dto);
