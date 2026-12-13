@@ -8,35 +8,28 @@
 {
     var firstItem = Model.First();
 
-    foreach (var product in Model)
-    {
-        <div class="cart_item" 
-            id="item_@product.ProductId" 
-            data-name="@product.ProductName"
-            data-price="@product.ProductPrice">
-            <div class="col-lg-3 col-sm-6">
-                <div class="row p-2">
-                    <div class="col-12 p-1">
-                        <div class="card border-0 p-3 shadow  border-top border-5 rounded">
-                            <img src="@product.ProductPicUrl" class="card-img-top rounded" />
-                            <div class="card-body pb-0">
-                                <div class="pl-1">
-                                    <p class="card-title h5 text-dark opacity-75 text-uppercase text-center">@product.ProductName</p>
-                                </div>
-                                <div>
-                                    購買數量
-                                    <input type="number" class="item-quantity" id="quantity_@product.Quantity" value="@product.Quantity">
-                                </div>
-                            </div>
+    <div class="row g-3">
+        @foreach (var product in Model)
+        {
+            <div class="col-lg-3 col-sm-6 cart_item"
+                 id="item_@product.ProductId"
+                 data-name="@product.ProductName"
+                 data-price="@product.ProductPrice">
+                <div class="card h-100 p-2 shadow border-0 border-top border-5">
+                    <img src="@product.ProductPicUrl" class="card-img-top rounded object-fit-cover"
+                         style="height: 420px;" alt="@product.ProductName" />
+                    <div class="card-body pb-0 text-center">
+                        <p class="card-title h5 text-dark opacity-75 text-uppercase">@product.ProductName</p>
+                        <div class="p-2">
+                            購買數量: <span class="item-quantity fs-3">@product.Quantity</span>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-    }
-
-    <div id="totalPrice">
-        總金額: @Model.First().PaymentAmount
+        }
+    </div>
+    <div id="totalPrice" class="p-3 fs-5">
+        總金額: <span class="fs-4">@Model.First().PaymentAmount</span>
     </div>
 
     @if (firstItem.PaymentStatus != 1)
@@ -44,31 +37,52 @@
         <form id="paymentForm" method="post" asp-controller="Order" asp-action="Payment">
             <input type="hidden" id="orderId" value="@firstItem.OrderInfoId" />
             <div class="payment-options">
-                <h3>請選擇付款方式</h3>
+                <h3 class="fw-bold p-3">請選擇付款方式</h3>
 
                 <div class="form-check mb-3">
                     <input class="form-check-input" type="radio" name="PaymentMethod" id="linePay" value="LinePay" checked>
-                    <label class="form-check-label" for="linePay">
+                    <label class="form-check-label fw-bold fs-5" for="linePay">
                         LINE Pay
                     </label>
                 </div>
 
                 <div class="form-check mb-3">
                     <input class="form-check-input" type="radio" name="PaymentMethod" id="byCash" value="byCash">
-                    <label class="form-check-label" for="byCash">
+                    <label class="form-check-label fw-bold fs-5" for="byCash">
                         現金付款
                     </label>
                 </div>
             </div>
 
-            <button type="button" id="goToPay" class="btn btn-primary btn-lg w-25">
+            <button type="button" id="goToPay" class="btn btn-primary">
                 確認前往付款
             </button>
         </form>
 
-        <form id="cancelOrderForm" method="post" asp-controller="Order" asp-action="CancelOrder">
-            <button type="button" id="btnforCancel" class="btn btn-danger">取消訂單</button>
-        </form>
+        <div class="p-3">
+                <button type="button" class="btn btn-danger"
+                        data-bs-toggle="modal" data-bs-target="#cancelModal">
+                    取消訂單
+                </button>
+        </div>
+
+        <div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="cancelModalLabel">取消訂單</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        確定取消訂單？
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">返回</button>
+                        <button type="button" class="btn btn-danger" id="btnConfirmCancel" data-url="@Url.Action("CancelOrder", "Order")">確定取消</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     }
 }
 
@@ -86,7 +100,7 @@
                     $(".cart_item").each(function(){
                         var name = $(this).data("name");
                         var price = parseInt($(this).data("price"), 10);
-                        var quantity = parseInt($(this).find(".item-quantity").val());
+                        var quantity = parseInt($(this).find(".item-quantity").text());
                         packageItems.push({
                             Name: name, 
                             Price: price, 
@@ -137,18 +151,17 @@
                 }
             });
 
-            $("#btnforCancel").click(function(){
-                if(!confirm("確定取消訂單？")){
-                    return;
-                }
-
-                let cancelUrl = $("#cancelOrderForm").attr("action");
+            $("#btnConfirmCancel").click(function(){
+                let cancelUrl = $(this).data("url");
                 let cancelOrderId = $("#orderId").val();
-
+                let token = $('input[name="__RequestVerificationToken"]').val();
                 $.ajax({
                     url: cancelUrl,
                     type: "POST",
                     data: {orderId : cancelOrderId},
+                    headers: {
+                        "RequestVerificationToken": token
+                    },
                     success: function(response){
                         alert(response.message);
                         window.location.href = "/Order/MyOrders";

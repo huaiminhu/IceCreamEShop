@@ -4,27 +4,45 @@
 }
 @model IEnumerable<UserOrderViewModel>
 
-@foreach (var order in Model)
-{
-    <div id="resultContainer" class="w-50">
-        <div class="card">
-            <div class="card-body">
-                <h3>訂單資訊</h3>
-                <p>金額：@order.PaymentAmount</p>
-                @if(order.PaymentStatus == 1)
-                {
-                    <p>付款狀態：已付款</p>
-                }
-                else
-                {
-                    <p>付款狀態：未付款</p>
-                }
-            </div>
-            <a asp-action="OrderCreated" asp-controller="Order"
-               asp-route-id="@order.OrderInfoId"
-               class="btn btn-primary bg-gradient border-0 form-control w-25">
-                訂單詳細資訊
-            </a>
-        </div>
+<div class="row justify-content-around">
+    <div class="col-4 d-flex flex-column gap-2">
+        @foreach (var order in Model)
+        {
+            @if (order.PaymentStatus == 0)
+            {
+                    <div class="card">
+                        <div class="card-body">
+                            <h3>訂單資訊</h3>
+                            <p>金額：@order.PaymentAmount</p>                       
+                                <p>付款狀態：<span class="text-danger fs-3 fw-bold">未付款</span></p>
+                                <a asp-action="OrderCreated" asp-controller="Order"
+                                   asp-route-id="@order.OrderInfoId"
+                                   class="btn btn-primary bg-gradient border-0">
+                                    前往付款
+                                </a>
+                        </div>
+                    </div>
+            }
+        }
     </div>
-}
+    <div class="col-4 d-flex flex-column gap-2">
+        @foreach (var order in Model)
+        {
+            @if (order.PaymentStatus == 1)
+            {
+                    <div class="card">
+                        <div class="card-body">
+                            <h3>訂單資訊</h3>
+                            <p>金額：@order.PaymentAmount</p>
+                            <p>付款狀態：<span>已付款</span></p>
+                            <a asp-action="OrderCreated" asp-controller="Order"
+                               asp-route-id="@order.OrderInfoId"
+                               class="btn btn-success bg-gradient border-0">
+                                訂單詳細資訊
+                            </a>
+                        </div>
+                    </div>
+            }
+        }
+    </div>
+</div>

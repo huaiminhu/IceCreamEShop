@@ -15,47 +15,9 @@
     bool hasNext = pageNumber < totalPages;
 }
 
-<div class="row pb-3">
-    @foreach (var product in Model)
-    {
-        <div class="col-lg-3 col-sm-6">
-            <div class="row p-2">
-                <div class="col-12 p-1">
-                    <div class="card border-0 p-3 shadow  border-top border-5 rounded">
-                        <img src="@product.ProductPicUrl" class="card-img-top rounded" />
-                        <div class="card-body pb-0">
-                            <div class="pl-1">
-                                <p class="card-title h5 text-dark opacity-75 text-uppercase text-center">@product.ProductName</p>
-                            </div>
-                        </div>
-                        <div>
-                            @if (User.IsInRole(UserRole.General_User.ToString()))
-                            {
-                                <a asp-action="DisplayProduct" asp-controller="Product"
-                                   asp-route-id="@product.ProductId"
-                                   class="btn btn-primary bg-gradient border-0 form-control">
-                                    商品詳細資訊
-                                </a>
-                            }
-                            @if (User.IsInRole(UserRole.EShop_Manager.ToString()))
-                            {
-                                    <a asp-action="ProductInfo" asp-controller="Product"
-                                       asp-route-id="@product.ProductId"
-                                       class="btn btn-primary bg-gradient border-0 form-control">
-                                        商品詳細資訊
-                                    </a>
-                            }
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
-</div>
-
 @if (totalPages > 0)
 {
-    <nav aria-label="Page navigation" class="d-flex justify-content-center mt-4">
+    <nav aria-label="Page navigation" class="d-flex justify-content-end mt-4">
         <ul class="pagination">
 
             <!-- 上一頁 -->
@@ -85,3 +47,43 @@
         </ul>
     </nav>
 }
+
+<div class="row pb-3">
+    @foreach (var product in Model)
+    {
+        <div class="col-lg-3 col-sm-6">
+            <div class="row p-2">
+                <div class="col-12 p-1">
+                    <div class="card border-0 p-3 shadow  border-top border-5 rounded">
+                        @if (User.IsInRole(UserRole.EShop_Manager.ToString()))
+                        {
+                            <a asp-action="ProductInfo" asp-controller="Product"
+                               asp-route-id="@product.ProductId"
+                               class="bg-gradient border-0 form-control text-decoration-none">
+                                <img src="@product.ProductPicUrl" class="card-img-top rounded" />
+                                <div class="card-body pb-0">
+                                    <div class="pl-1">
+                                        <p class="card-title h5 text-dark opacity-75 text-uppercase text-center">@product.ProductName</p>
+                                    </div>
+                                </div>
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-action="DisplayProduct" asp-controller="Product"
+                               asp-route-id="@product.ProductId"
+                               class="bg-gradient border-0 form-control text-decoration-none">
+                                <img src="@product.ProductPicUrl" class="card-img-top rounded" />
+                                <div class="card-body pb-0">
+                                    <div class="pl-1">
+                                        <p class="card-title h5 text-dark opacity-75 text-uppercase text-center">@product.ProductName</p>
+                                    </div>
+                                </div>
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

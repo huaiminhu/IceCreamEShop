@@ -135,13 +135,13 @@ namespace IceCreamEShop.Web.Controllers
             var result = await _orderService.PayByCashAsync(orderId);
             if(result > 0)
             {
-                return Json(new { message = "付款成功！" });
+                return Json(new { success = 1, message = "付款成功！" });
             }
             return BadRequest("付款失敗！");
         }
 
         [HttpGet]
-        [Authorize(Roles = "General_User, EShop_Manager")]
+        [Authorize(Roles = "General_User")]
         public IActionResult OrderFinished(int id)
         {
             return View();

@@ -9,7 +9,7 @@
         <div class="card-header bg-secondary bg-gradient text-light py-4">
             <div class="row">
                 <div class="col-12 text-center">
-                    <h3 class="text-white text-uppercase">@Model.ProductName</h3>
+                    <div class="text-white text-uppercase fs-2">@Model.ProductName</div>
                 </div>
             </div>
         </div>
@@ -24,24 +24,28 @@
                         <img src="@Model.ProductPicUrl" width="100%" class="rounded" />
                     </div>
                     <div class="col-12 col-lg-6 offset-lg-1">
-
-                        <div class="col-12 col-md-6 pb-4">
-                            <span class="badge">@Model.Category</span>
-                        </div>
                         <div class="row text-center ps-2">
-                            <div class="p-1 col-3 col-lg-2 bg-white border-bottom">
-                                <div class="text-dark text-opacity-50 fw-semibold">今日數量</div>
+                            <div class="p-1 col-3 col-lg-2 bg-white">
+                                <div class="text-dark text-opacity-50 fw-semibold fs-5">分類</div>
                             </div>
-                            <div class="p-1 col-3 col-lg-2 bg-white text-warning fw-bold">
-                                <div>@Model.Quantity</div>
+                            <div class="p-1 col-3 col-lg-2 bg-white fw-bold">
+                                <div class=" fs-4">@Model.Category</div>
                             </div>
                         </div>
                         <div class="row text-center ps-2">
-                            <div class="p-1 col-3 col-lg-2 bg-white text-warning fw-bold">
-                                <div>價格</div>
+                            <div class="p-1 col-3 col-lg-2 bg-white">
+                                <div class="text-dark text-opacity-50 fw-semibold fs-5">今日數量</div>
                             </div>
-                            <div class="p-1 col-3 col-lg-2 bg-white text-warning fw-bold">
-                                <div>@Model.ProductPrice</div>
+                            <div class="p-1 col-3 col-lg-2 bg-white fw-bold">
+                                <div class=" fs-4">@Model.Quantity</div>
+                            </div>
+                        </div>
+                        <div class="row text-center ps-2">
+                            <div class="p-1 col-3 col-lg-2 bg-white">
+                                <div class="text-dark text-opacity-50 fw-semibold fs-5">價格</div>
+                            </div>
+                            <div class="p-1 col-3 col-lg-2 bg-white fw-bold">
+                                <div class=" fs-4">@Model.ProductPrice</div>
                             </div>
                         </div>
                         <div class="row pl-2 my-3">
@@ -54,12 +58,14 @@
                                           id="inputGroup-sizing-default">
                                         選購數量
                                     </span>
-                                    <input type="number" id="selectedCount" value="1" class="form-control text-end"
+                                    <input type="number" id="selectedCount" value="1" min="1" max="10" class="form-control text-end"
                                            aria-label="Sizing example input" aria-describedby="inputGroup-sizing-default" />
 
                                 </div>
                             </div>
                         </div>
+                        <div id="loginAlert"></div>
+                        <div id="addSuccessAlert"></div>
                         <div class="row">
                             <div class="col-12 col-md-6 pb-1">
                                 <button type="button" id="addItemBtn"
@@ -77,22 +83,41 @@
 </form>
 
 @section Scripts{
-    <script src="https://jquery.com"></script>
     <script>
         $(document).ready(function(){
             $("#addItemBtn").click(function(){
                 let quantity = $("#selectedCount").val();
                 let productId = @Model.ProductId;
                 let url = $("#shoppingForm").attr("action");
+                let token = $('input[name="__RequestVerificationToken"]').val();
                 $.ajax({
                     url: url, 
-                    type: "POST", 
-                    data: {ProductId: productId, Quantity:quantity}, 
+                    type: "POST",
+                    data: {ProductId: productId, Quantity:quantity},
+                    headers: {
+                        "RequestVerificationToken": token
+                    },
                     success:function(response){
-                        alert(response.message);
+                        const $successAlert = $(`
+                                <div class="alert alert-success alert-dismissible d-inline-flex align-items-center fade show" role="alert">
+                                    <div>${response.message}請至購物車內查看!</div>
+                                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                        `);
+                        if(response.success == 1){
+                            $("#addSuccessAlert").empty().append($successAlert);
+                        }
                     }, 
                     error:function(xhr){
-                        alert("請先登入！");
+                            const $failAlert = $(`
+                            <div class="alert alert-warning d-inline-flex alert-dismissible fade show" role="alert">
+                                請先登入！
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        `);
+                        if(xhr.status === 401){
+                            $("#loginAlert").empty().append($failAlert);
+                        }
                     }
                 });
             });

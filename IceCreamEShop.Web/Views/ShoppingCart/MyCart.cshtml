@@ -4,56 +4,57 @@
 @using IceCreamEShop.Web.ViewModels.CartItem
 @model DisplayCartItemsViewModel
 
-@if (Model.Items != null)
+<div id="removeAlert" class="col-auto"></div>
+@if (Model.Items != null && Model.Items.Any())
 {
-    <div class="row">
+    <div class="row g-3">
         @foreach (var product in Model.Items)
         {
-        <div class="cart_item" id="item_@product.ProductId" data-product-id="@product.ProductId">
-            <div class="col-lg-3 col-sm-6">
-                <div class="row p-2">
-                    <div class="col-12 p-1">
-                        <div class="card border-0 p-3 shadow  border-top border-5 rounded">
-                            <img src="@product.ProductPicUrl" class="card-img-top rounded" />
-                            <div class="card-body pb-0">
-                                <div class="pl-1">
-                                    <p class="card-title h5 text-dark opacity-75 text-uppercase text-center">@product.ProductName</p>
-                                </div>
-                                <div>
-                                    購買數量
-                                    <input type="number" id="quantity_@product.ProductId" value="@product.Quantity">
-                                </div>
-                            </div>
-                            <div>
-                                <input type="checkbox" id="isRemove_@product.ProductId" data-product-id="@product.ProductId">
-                            </div>
+            <div class="col-lg-3 col-sm-6 cart_item" id="item_@product.ProductId" data-product-id="@product.ProductId">
+                <div class="card h-100 p-3 shadow border-0 border-top border-5">
+                    <img src="@product.ProductPicUrl" class="card-img-top rounded" alt="@product.ProductName" />
+                    <div class="card-body pb-0">
+                        <p class="card-title h5 text-dark opacity-75 text-uppercase text-center">@product.ProductName</p>
+                        <div class="p-2">
+                            購買數量: <span id="quantity_@product.ProductId">@product.Quantity</span>
+                        </div>
+                        <div class="form-check m-2">
+                            <input type="checkbox" class="form-check-input" id="isRemove_@product.ProductId" data-product-id="@product.ProductId">
+                            <label class="form-check-label" for="isRemove_@product.ProductId">勾選</label>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
         }
     </div>
     
-    <form id="removeItem" method="post" asp-controller="ShoppingCart" asp-action="RemoveItem">
-        <button type="button" id="removeItemBtn" class="btn btn-warning">從購物車移除商品</button>
+    <form id="removeItem" class="p-3" method="post" asp-controller="ShoppingCart" asp-action="RemoveItem">
+        <button type="button" id="removeItemBtn" class="btn btn-warning">從購物車移除已勾選商品</button>
     </form>
 
-    <div id="totalPrice">
-        總金額: @Model.TotalPrice
+    <div id="totalPrice" class="p-3 fs-6">
+        總金額: <span class="fs-4 fw-bold">@Model.TotalPrice</span>
     </div>
-
-    <button type="button"
-            id="createOrderBtn"
-            class="btn btn-info"
-            data-url="@Url.Action("CreateOrder", "Order")">
-        前往結帳
-    </button>
+    <div id="createOrderFailAlert" class="col-auto"></div>
+    <div class="p-3">
+        <button type="button"
+                id="createOrderBtn"
+                class="btn btn-success"
+                data-url="@Url.Action("CreateOrder", "Order")">
+            前往結帳
+        </button>
+        <br>
+    </div>
 }
 else
 {
-    <p>購物車內空空如也~到首頁逛逛吧</p>
+    <div class="fs-2 fw-bold">購物車內空空如也~到首頁逛逛吧</div>
 }
+
+<br>
+<div class="p-3">
+    <a class="btn btn-info" asp-controller="Home" asp-action="Index">回到首頁</a>
+</div>
 
 @section Scripts{
     <script src="https://jquery.com"></script>
@@ -64,7 +65,7 @@ else
                     var its = [];
                    $("input[id^='isRemove_']:checked").each(function(){
                        var productId = $(this).data("product-id");
-                       var quantity = parseInt($("#quantity_"+productId).val());
+                       var quantity = parseInt($("#quantity_"+productId).text());
                        its.push({ProductId: productId, Quantity: quantity});
                        });
                    if (its.length === 0) {
@@ -72,20 +73,33 @@ else
                         return;
                    }
                    var url = $("#removeItem").attr("action");
+                   let token = $('input[name="__RequestVerificationToken"]').val();
                    $.ajax({
                         url: url, 
                         type: 'POST',
                         contentType: 'application/json', // 告訴後端這是 JSON
                         data: JSON.stringify(its),    // 將 JavaScript 陣列轉成 JSON 字串
+                        headers: {
+                            "RequestVerificationToken": token
+                        },
                         success: function(response) {
                             if(response.message) {
-                                alert(response.message);
                                 // 將已被勾選刪除的商品從網頁上移除
                                 its.forEach(function(item) {
                                     $("#item_" + item.ProductId).fadeOut(300, function(){
                                         $(this).remove();
                                     });
                                 });
+                                if (response.totalPrice !== undefined) {
+                                    $("#totalPrice").text("總金額: " + response.totalPrice);
+                                }
+                                const $successAlert = $(`
+                                    <div class="alert alert-success alert-dismissible d-inline-flex align-items-center fade show" role="alert">
+                                        <div>${response.message}</div>
+                                        <button type="button" class="btn-close ms-3" data-bs-dismiss="alert" aria-label="Close"></button>
+                                    </div>
+                                `);
+                                $("#removeAlert").empty().append($successAlert);
                             }
                         },
                         error: function(xhr) {
@@ -98,7 +112,7 @@ else
                     var orderItems = [];
                     $(".cart_item").each(function() {
                        var productId = $(this).data("product-id");
-                       var quantity = parseInt($("#quantity_"+productId).val());
+                       var quantity = parseInt($("#quantity_"+productId).text());
                         orderItems.push({
                             ProductId: parseInt(productId),
                             Quantity: quantity
@@ -107,20 +121,29 @@ else
                     var postData = {
                         OrderItems: orderItems
                     };
+                    let token = $('input[name="__RequestVerificationToken"]').val();
                     var createOrderUrl = $(this).data("url");
                     $.ajax({
                         url: createOrderUrl, 
                         type: 'POST',
                         data: JSON.stringify(postData),
                         contentType: 'application/json; charset=utf-8',
+                        headers: {
+                            "RequestVerificationToken": token
+                        },
                         success: function(response){
                             if(response.orderId){
-                                alert(response.message);
                                 window.location.href = "/Order/OrderCreated/"+ response.orderId;
                             }
                         }, 
                         error: function(xhr){
-                            alert("訂單不成立！" + xhr.responseText);
+                            const $failAlert = $(`
+                                    <div class="alert alert-warning alert-dismissible d-inline-flex align-items-center fade show" role="alert">
+                                        <div>訂單不成立！</div>
+                                        <button type="button" class="btn-close ms-3" data-bs-dismiss="alert" aria-label="Close"></button>
+                                    </div>
+                                `);
+                            $("#createOrderFailAlert").empty().append($failAlert);
                         }
                     });
                 });

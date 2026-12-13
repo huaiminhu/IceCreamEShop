@@ -29,8 +29,18 @@ namespace IceCreamEShop.Service.Services
             {
                 cartItem.ShoppingCartId = cart.ShoppingCartId;
             }
-            _unitOfWork.CartItems.Create(cartItem);
-            
+
+            var itemInCart = await _unitOfWork.CartItems.GetForUpdateAsync(cartItem.ShoppingCartId, cartItem.ProductId);
+            if(itemInCart == null)
+            {
+                _unitOfWork.CartItems.Create(cartItem);
+            }
+            else
+            {
+                itemInCart.Quantity += cartItem.Quantity;
+                _unitOfWork.CartItems.Update(itemInCart);
+            }
+
             var result = await _unitOfWork.CompleteAsync();
             if(result < 1)
             {
@@ -99,8 +109,19 @@ namespace IceCreamEShop.Service.Services
                 }
                 _unitOfWork.CartItems.Delete(cartItem);
             }
-            
-            return await _unitOfWork.CompleteAsync();
+            var result = await _unitOfWork.CompleteAsync();
+            if(result == 0)
+            {
+                return -1;
+            }
+            var items = await _unitOfWork.CartItems.GetItemsAsync(userAccountId);
+            var totalPrice = 0;
+            foreach (var it in items)
+            {
+                totalPrice += it.Quantity * it.ProductPrice;
+            }
+
+            return totalPrice;
         }
 
         public async Task<int> ClearCartAsync(int userAccountId)

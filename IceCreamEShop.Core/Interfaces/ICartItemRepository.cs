@@ -12,6 +12,7 @@ namespace IceCreamEShop.Core.Interfaces
     {
         Task<List<GetCartItemDto>> GetItemsAsync(int accountId);
         void Create(CartItem cartItem);
+        void Update(CartItem cartItem);
         void Delete(CartItem cartItem);
         Task<CartItem?> GetForUpdateAsync(int shoppingCartId, int productId);
         void DeleteItems(IEnumerable<CartItem> items);

@@ -107,8 +107,6 @@ namespace IceCreamEShop.Web.Controllers
                 ModelState.AddModelError(string.Empty, response.Message);
                 return View(model);
             }
-
-            TempData["SuccessMessage"] = response.Message;
             return RedirectToAction("Login");
         }
 
@@ -152,8 +150,6 @@ namespace IceCreamEShop.Web.Controllers
                 ModelState.AddModelError(string.Empty, response.Message);
                 return View(model);
             }
-
-            TempData["SuccessMessage"] = response.Message;
             return RedirectToAction("Login");
         }
 

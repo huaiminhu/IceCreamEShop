@@ -7,12 +7,13 @@
 <form id="unpaidOrderQueryForm" method="post" asp-controller="Order" asp-action="DisplayUnpaidOrder">
     <div class="form-group">
         <label>未付款訂單查詢: </label>
-        <br>
         <input type="text" id="phoneNumber" class="w-25 form-control" placeholder="請輸入顧客電話號碼">
     </div>
-    <button id="goSearchOrder" type="button" class="btn btn-info">查詢</button>
+    <div class="p-2">
+        <button id="goSearchOrder" type="button" class="btn btn-info">查詢</button>
+    </div>
 </form>
-
+<div id="paySuccessAlert"></div>
 <div id="searchResultList"></div>
 
 @section Scripts{
@@ -70,7 +71,15 @@
                     type: "POST", 
                     data: {orderId: orderId}, 
                     success: function(response){
-                        alert(response.message);
+                        const $successAlert = $(`
+                                <div class="alert alert-success alert-dismissible d-inline-flex align-items-center fade show" role="alert">
+                                    <div>${response.message}</div>
+                                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                        `);
+                        if(response.success == 1){
+                            $("#paySuccessAlert").empty().append($successAlert);
+                        }
                         $button.closest(".mt-4").remove();
                     }, 
                     error: function(xhr){

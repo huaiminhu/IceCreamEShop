@@ -33,6 +33,16 @@ namespace IceCreamEShop.Repository.Repositories
             return (products, totalCount);
         }
 
+        public async Task<(List<Product> Products, int totalCount)> GetProductsByKeyWordAsync(string keyword, int pageNumber, int pageSize)
+        {
+            var totalCount = await _context.Products.CountAsync();
+            var products = await _context.Products
+                .FromSql($"EXEC usp_GetProducts @Keyword = {keyword}, @PageNumber = {pageNumber}, @PageSize = {pageSize}")
+                .AsNoTracking()
+                .ToListAsync();
+            return (products, totalCount);
+        }
+
         public async Task<PageObject<Product>?> GetPageProductsAsync(int pageNumber, int pageSize)
         {
             var query = _context.Products.AsNoTracking();

@@ -7,6 +7,7 @@ namespace IceCreamEShop.Service.Services.IServices
     {
         Task<ProductDto?> GetProductAsync(int id);
         Task<(List<ProductDto> dtos, int totalCount)> GetPageProductsAsync(int pageNumber, int pageSize);
+        Task<(List<ProductDto> dtos, int totalCount)> SearchProductAsync(string keyword, int pageNumber, int pageSize);
         Task<int> CreateProductAsync(ProductDto dto);
         Task<int> UpdateProductAsync(UpdateProductDto dto);
         Task<int> DeleteProductAsync(int productId);

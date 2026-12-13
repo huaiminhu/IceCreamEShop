@@ -2,7 +2,6 @@
 using IceCreamEShop.Core.Entities;
 using IceCreamEShop.Core.Interfaces;
 using IceCreamEShop.Repository.Data;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace IceCreamEShop.Repository.Repositories
@@ -17,6 +16,11 @@ namespace IceCreamEShop.Repository.Repositories
         public void Create(CartItem cartItem)
         {
             _context.CartItems.Add(cartItem);
+        }
+
+        public void Update(CartItem cartItem)
+        {
+            _context.CartItems.Update(cartItem);
         }
 
         public void Delete(CartItem cartItem)

@@ -67,11 +67,11 @@ namespace IceCreamEShop.Web.Controllers
             }
             var dto = _mapper.Map<List<RemoveItemDto>>(model);
             var removeResult = await _shoppingCartService.PutItemsAwayFromCartAsync(userId, dto);
-            if (removeResult == 0)
+            if (removeResult < 0)
             {
                 return BadRequest();
             }
-            return Json(new { message = "移除成功！" });
+            return Json(new { message = "移除成功！", totalPrice = removeResult });
         }
     }
 }
