@@ -8,7 +8,6 @@ namespace IceCreamEShop.Core.Interfaces
         Task<Product?> GetByIdAsync(int id);
         Task<Product?> GetForUpdateAsync(int id);
         Task<(List<Product> Products, int totalCount)> GetProductsAsync(int? category, int pageNumber, int pageSize);
-        Task<(List<Product> Products, int totalCount)> GetProductsByCategoryAsync(int category, int pageNumber, int pageSize);
         Task<PageObject<Product>?> GetPageProductsAsync(int pageNumber, int pageSize);
         void Create(Product product);
         void Update(Product product);

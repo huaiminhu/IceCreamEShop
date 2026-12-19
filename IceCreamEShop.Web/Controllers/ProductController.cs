@@ -37,30 +37,6 @@ namespace IceCreamEShop.Web.Controllers
             return View(model);
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ProductByCategory([FromBody]string categoryStr, int pageNum = 1)
-        {
-            int pageSize = 20;
-            if(Enum.TryParse<Category>(categoryStr, true, out var category))
-            {
-                int categoryNum = (int)category;
-                var (dtos, totalCount) = await _productService.ProductByCategoryAsync(categoryNum, pageSize, pageNum);
-                if (dtos == null)
-                {
-                    return NotFound();
-                }
-                var models = _mapper.Map<List<ProductViewModel>>(dtos);
-                ViewBag.TotalCount = totalCount;
-                ViewBag.PageNumber = pageNum;
-                return Json(new { model = models });
-            }
-            else
-            {
-                return BadRequest();
-            }
-        }
-
         [HttpGet]
         [Authorize(Roles = "EShop_Manager")]
         public async Task<IActionResult> ProductInfo(int id)
