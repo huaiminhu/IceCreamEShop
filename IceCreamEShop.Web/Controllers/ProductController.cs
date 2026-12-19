@@ -1,10 +1,12 @@
 ﻿using AutoMapper;
 using IceCreamEShop.Core.Common;
 using IceCreamEShop.Core.DTOs.Product;
+using IceCreamEShop.Core.Enums;
 using IceCreamEShop.Service.Services.IServices;
 using IceCreamEShop.Web.ViewModels.Product;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using static Microsoft.Extensions.Logging.EventSource.LoggingEventSource;
 
 namespace IceCreamEShop.Web.Controllers
 {
@@ -37,18 +39,26 @@ namespace IceCreamEShop.Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> SearchProduct([FromBody]string keyword, int pageNum = 1)
+        public async Task<IActionResult> ProductByCategory([FromBody]string categoryStr, int pageNum = 1)
         {
             int pageSize = 20;
-            var (dtos, totalCount) = await _productService.SearchProductAsync(keyword, pageSize, pageNum);
-            if (dtos == null)
+            if(Enum.TryParse<Category>(categoryStr, true, out var category))
             {
-                return NotFound();
+                int categoryNum = (int)category;
+                var (dtos, totalCount) = await _productService.ProductByCategoryAsync(categoryNum, pageSize, pageNum);
+                if (dtos == null)
+                {
+                    return NotFound();
+                }
+                var models = _mapper.Map<List<ProductViewModel>>(dtos);
+                ViewBag.TotalCount = totalCount;
+                ViewBag.PageNumber = pageNum;
+                return Json(new { model = models });
             }
-            var models = _mapper.Map<List<ProductViewModel>>(dtos);
-            ViewBag.TotalCount = totalCount;
-            ViewBag.PageNumber = pageNum;
-            return Json(new { model = models });
+            else
+            {
+                return BadRequest();
+            }
         }
 
         [HttpGet]

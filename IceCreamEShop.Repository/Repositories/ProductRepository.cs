@@ -23,21 +23,21 @@ namespace IceCreamEShop.Repository.Repositories
             _context.Products.Remove(product);
         }
 
-        public async Task<(List<Product> Products, int totalCount)> GetProductsAsync(int pageNumber, int pageSize)
+        public async Task<(List<Product> Products, int totalCount)> GetProductsAsync(int? category, int pageNumber, int pageSize)
         {
             var totalCount = await _context.Products.CountAsync();
             var products = await _context.Products
-                .FromSql($"EXEC usp_GetProducts @PageNumber = {pageNumber}, @PageSize = {pageSize}")
+                .FromSql($"EXEC usp_GetProducts @Category = {category}, @PageNumber = {pageNumber}, @PageSize = {pageSize}")
                 .AsNoTracking()
                 .ToListAsync();
             return (products, totalCount);
         }
 
-        public async Task<(List<Product> Products, int totalCount)> GetProductsByKeyWordAsync(string keyword, int pageNumber, int pageSize)
+        public async Task<(List<Product> Products, int totalCount)> GetProductsByCategoryAsync(int category, int pageNumber, int pageSize)
         {
             var totalCount = await _context.Products.CountAsync();
             var products = await _context.Products
-                .FromSql($"EXEC usp_GetProducts @Keyword = {keyword}, @PageNumber = {pageNumber}, @PageSize = {pageSize}")
+                .FromSql($"EXEC usp_GetProductsByCategory @Category = {category}, @PageNumber = {pageNumber}, @PageSize = {pageSize}")
                 .AsNoTracking()
                 .ToListAsync();
             return (products, totalCount);

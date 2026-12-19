@@ -1,11 +1,11 @@
-﻿CREATE PROCEDURE usp_GetProductsByKeyWord
-	@Keyword NVARCHAR(50), 
+﻿CREATE PROCEDURE usp_GetProductsByCategory
+	@Category INT, 
 	@PageNumber INT, 
 	@PageSize INT
 AS
 BEGIN
 	SELECT * FROM PRODUCT p
-	WHERE p.ProductName LIKE '%' + @Keyword +'%'
+	WHERE p.Category = @Category
 	ORDER BY p.CreatedAt
 	OFFSET (@PageNumber - 1) * @PageSize ROWS
 	FETCH NEXT @PageSize ROWS ONLY;

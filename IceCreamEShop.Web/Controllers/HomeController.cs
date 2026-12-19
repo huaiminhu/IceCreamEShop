@@ -28,18 +28,23 @@ namespace IceCreamEShop.Web.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(int pageNum = 1)
+        public async Task<IActionResult> Index(int? category, int pageNum = 1)
         {
             int pageSize = 20;
 
-            var(dtos, totalCount) = await _productService.GetPageProductsAsync(pageNum, pageSize);
+            var(dtos, totalCount) = await _productService.GetPageProductsAsync(category, pageNum, pageSize);
             if (dtos == null)
             {
                 return NotFound();
             }
             var models = _mapper.Map<List<ProductViewModel>>(dtos);
-            ViewBag.TotalCount = totalCount;
+            ViewBag.Category = category;
             ViewBag.PageNumber = pageNum;
+            ViewBag.TotalPages = totalCount / pageSize;
+            if (totalCount % pageSize > 0)
+            {
+                ViewBag.TotalPages += 1;
+            }
             return View(models);
         }
 

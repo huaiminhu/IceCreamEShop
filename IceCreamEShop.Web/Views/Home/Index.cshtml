@@ -3,17 +3,30 @@
 @model IEnumerable<ProductViewModel>
 @{
     ViewData["Title"] = "線上冰店";
-    var pageNumber = ViewBag.PageNumber;
-    var pageSize = 20;
-    var totalCount = ViewBag.TotalCount;
-    var totalPages = totalCount / pageSize;
-    if (totalCount % pageSize > 0)
-    {
-        totalPages += 1;
-    }
-    bool hasPrevious = pageNumber > 1;
-    bool hasNext = pageNumber < totalPages;
+    int? category = ViewBag.Category;
+    int pageNumber = ViewBag.PageNumber;
+    int totalPages = ViewBag.TotalPages;
 }
+
+<ul class="nav nav-tabs">
+    <li class="nav-item">
+        <a class="nav-link @(category == null ? "active" : "")" asp-action="Index">全部商品</a>
+    </li>
+    @foreach(var ca in Enum.GetValues<Category>())
+    {
+        <li class="nav-item">
+            <a class="nav-link @(category == (int)ca ? "active" : "")" asp-action="Index" asp-route-category="@((int)ca)">@ca</a>            
+        </li>
+    }
+</ul>
+
+<div class="row pb-3 mt-3">
+    @foreach (var product in Model)
+    {
+        <partial name="~/Views/Product/_ProductCard.cshtml" model="product" />
+    }
+</div>
+ 
 
 @if (totalPages > 0)
 {
@@ -21,7 +34,7 @@
         <ul class="pagination">
 
             <!-- 上一頁 -->
-            @if (hasPrevious)
+            @if (pageNumber > 1)
             {
                 <li class="page-item">
                     <a class="page-link" asp-action="Index" asp-route-pageNum="@(pageNumber - 1)">上一頁</a>
@@ -37,7 +50,7 @@
             }
 
             <!-- 下一頁 -->
-            @if (hasNext)
+            @if (pageNumber < totalPages)
             {
                 <li class="page-item">
                     <a class="page-link" asp-action="Index" asp-route-pageNum="@(pageNumber + 1)">下一頁</a>
@@ -47,43 +60,3 @@
         </ul>
     </nav>
 }
-
-<div class="row pb-3">
-    @foreach (var product in Model)
-    {
-        <div class="col-lg-3 col-sm-6">
-            <div class="row p-2">
-                <div class="col-12 p-1">
-                    <div class="card border-0 p-3 shadow  border-top border-5 rounded">
-                        @if (User.IsInRole(UserRole.EShop_Manager.ToString()))
-                        {
-                            <a asp-action="ProductInfo" asp-controller="Product"
-                               asp-route-id="@product.ProductId"
-                               class="bg-gradient border-0 form-control text-decoration-none">
-                                <img src="@product.ProductPicUrl" class="card-img-top rounded" />
-                                <div class="card-body pb-0">
-                                    <div class="pl-1">
-                                        <p class="card-title h5 text-dark opacity-75 text-uppercase text-center">@product.ProductName</p>
-                                    </div>
-                                </div>
-                            </a>
-                        }
-                        else
-                        {
-                            <a asp-action="DisplayProduct" asp-controller="Product"
-                               asp-route-id="@product.ProductId"
-                               class="bg-gradient border-0 form-control text-decoration-none">
-                                <img src="@product.ProductPicUrl" class="card-img-top rounded" />
-                                <div class="card-body pb-0">
-                                    <div class="pl-1">
-                                        <p class="card-title h5 text-dark opacity-75 text-uppercase text-center">@product.ProductName</p>
-                                    </div>
-                                </div>
-                            </a>
-                        }
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
-</div>

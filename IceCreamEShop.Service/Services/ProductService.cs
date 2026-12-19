@@ -43,16 +43,16 @@ namespace IceCreamEShop.Service.Services
             return result;
         }
 
-        public async Task<(List<ProductDto> dtos, int totalCount)> GetPageProductsAsync(int pageNumber, int pageSize)
+        public async Task<(List<ProductDto> dtos, int totalCount)> GetPageProductsAsync(int? category, int pageNumber, int pageSize)
         {
-            var(products, totalCount) = await _unitOfWork.Products.GetProductsAsync(pageNumber, pageSize);
+            var(products, totalCount) = await _unitOfWork.Products.GetProductsAsync(category, pageNumber, pageSize);
             var dtos = _mapper.Map<List<ProductDto>>(products);
             return (dtos, totalCount);
         }
 
-        public async Task<(List<ProductDto> dtos, int totalCount)> SearchProductAsync(string keyword, int pageNumber, int pageSize)
+        public async Task<(List<ProductDto> dtos, int totalCount)> ProductByCategoryAsync(int category, int pageNumber, int pageSize)
         {
-            var (products, totalCount) = await _unitOfWork.Products.GetProductsByKeyWordAsync(keyword, pageNumber, pageSize);
+            var (products, totalCount) = await _unitOfWork.Products.GetProductsByCategoryAsync(category, pageNumber, pageSize);
             var dtos = _mapper.Map<List<ProductDto>>(products);
             return (dtos, totalCount);
         }
