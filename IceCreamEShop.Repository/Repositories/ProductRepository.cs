@@ -2,7 +2,9 @@
 using IceCreamEShop.Core.Entities;
 using IceCreamEShop.Core.Interfaces;
 using IceCreamEShop.Repository.Data;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 
 namespace IceCreamEShop.Repository.Repositories
 {
@@ -25,12 +27,12 @@ namespace IceCreamEShop.Repository.Repositories
 
         public async Task<(List<Product> Products, int totalCount)> GetProductsAsync(int? category, int pageNumber, int pageSize)
         {
-            var totalCount = await _context.Products.CountAsync();
+            var total = new SqlParameter("@TotalCount", SqlDbType.Int) { Direction = ParameterDirection.Output };
             var products = await _context.Products
-                .FromSql($"EXEC usp_GetProducts @Category = {category}, @PageNumber = {pageNumber}, @PageSize = {pageSize}")
+                .FromSql($"EXEC usp_GetProducts @Category = {category}, @PageNumber = {pageNumber}, @PageSize = {pageSize}, @TotalCount = {total} OUTPUT")
                 .AsNoTracking()
                 .ToListAsync();
-            return (products, totalCount);
+            return (products, (int)total.Value);
         }
 
         public async Task<PageObject<Product>?> GetPageProductsAsync(int pageNumber, int pageSize)

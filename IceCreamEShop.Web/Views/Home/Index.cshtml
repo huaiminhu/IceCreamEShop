@@ -37,7 +37,7 @@
             @if (pageNumber > 1)
             {
                 <li class="page-item">
-                    <a class="page-link" asp-action="Index" asp-route-pageNum="@(pageNumber - 1)">上一頁</a>
+                    <a class="page-link" asp-action="Index" asp-route-category="@category" asp-route-pageNum="@(pageNumber - 1)">上一頁</a>
                 </li>
             }
 
@@ -45,7 +45,7 @@
             @for (int i = 1; i <= totalPages; i++)
             {
                 <li class="page-item @(i == pageNumber ? "active" : "")">
-                    <a class="page-link" asp-action="Index" asp-route-pageNum="@i">@i</a>
+                    <a class="page-link" asp-action="Index" asp-route-category="@category" asp-route-pageNum="@i">@i</a>
                 </li>
             }
 
@@ -53,7 +53,7 @@
             @if (pageNumber < totalPages)
             {
                 <li class="page-item">
-                    <a class="page-link" asp-action="Index" asp-route-pageNum="@(pageNumber + 1)">下一頁</a>
+                    <a class="page-link" asp-action="Index" asp-route-category="@category" asp-route-pageNum="@(pageNumber + 1)">下一頁</a>
                 </li>
             }
 

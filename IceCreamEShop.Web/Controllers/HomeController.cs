@@ -40,11 +40,7 @@ namespace IceCreamEShop.Web.Controllers
             var models = _mapper.Map<List<ProductViewModel>>(dtos);
             ViewBag.Category = category;
             ViewBag.PageNumber = pageNum;
-            ViewBag.TotalPages = totalCount / pageSize;
-            if (totalCount % pageSize > 0)
-            {
-                ViewBag.TotalPages += 1;
-            }
+            ViewBag.TotalPages = (totalCount + pageSize - 1) / pageSize;
             return View(models);
         }
 
