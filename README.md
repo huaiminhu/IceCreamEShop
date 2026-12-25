@@ -4,7 +4,23 @@
 
 ## 畫面展示
 
+### 首頁
+![首頁](docs/images/首頁.png)
 
+### 商品加入購物車
+![首頁](docs/images/商品加入購物車.png)
+
+### 購物車
+![首頁](docs/images/購物車.png)
+
+### 訂單付款
+![首頁](docs/images/訂單付款.png)
+
+### LinePay付款
+<img src="docs/images/LinePay付款.jpg" alt="LinePay付款" height="800">
+
+### Bootstrap Modal
+![首頁](docs/images/修改密碼Modal.png)
 
 ## 主要功能
 
