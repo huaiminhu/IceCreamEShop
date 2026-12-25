@@ -66,10 +66,14 @@
                 var $button = $(this);
                 var orderId = $button.closest(".mt-4").data("order-id");
                 var payUrl = $button.closest("form").attr("action");
+                let token = $('input[name="__RequestVerificationToken"]').val();
                 $.ajax({
                     url: payUrl, 
-                    type: "POST", 
-                    data: {orderId: orderId}, 
+                    type: "POST",
+                    data: {orderId: orderId},
+                    headers: {
+                        "RequestVerificationToken": token
+                    },
                     success: function(response){
                         const $successAlert = $(`
                                 <div class="alert alert-success alert-dismissible d-inline-flex align-items-center fade show" role="alert">

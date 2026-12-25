@@ -63,7 +63,7 @@ namespace IceCreamEShop.Web.Controllers
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 new ClaimsPrincipal(claimsIdentity));
 
-            if(user.UserRole == "General_User")
+            if(user.UserRole == "General_User" || user.UserRole == "Sys_Manager")
             {
                 return RedirectToAction("Index", "Home");
             }

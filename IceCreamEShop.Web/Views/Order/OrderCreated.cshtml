@@ -17,7 +17,7 @@
                  data-price="@product.ProductPrice">
                 <div class="card h-100 p-2 shadow border-0 border-top border-5">
                     <img src="@product.ProductPicUrl" class="card-img-top rounded object-fit-cover"
-                         style="height: 420px;" alt="@product.ProductName" />
+                         alt="@product.ProductName" />
                     <div class="card-body pb-0 text-center">
                         <p class="card-title h5 text-dark opacity-75 text-uppercase">@product.ProductName</p>
                         <div class="p-2">
@@ -95,6 +95,7 @@
                 var package = [];
                 var provider = "";
                 var url = $("#paymentForm").attr("action");
+                let token = $('input[name="__RequestVerificationToken"]').val();
                 if($('#linePay').is(':checked')){
                     var packageItems = [];
                     $(".cart_item").each(function(){
@@ -119,6 +120,9 @@
                                 Packages: package,
                                 Provider: provider
                             }),
+                            headers: {
+                                "RequestVerificationToken": token
+                            },
                             contentType: 'application/json',
                             success: function(response){
                                 if(response.redirectUrl){
@@ -138,6 +142,9 @@
                                 OrderId: orderId,
                                 Provider: provider
                             }),
+                            headers: {
+                                "RequestVerificationToken": token
+                            },
                             contentType: 'application/json',
                             success: function(response){
                                 if(response.message){

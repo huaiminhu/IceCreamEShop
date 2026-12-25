@@ -90,9 +90,9 @@
             $("#btnforUpdate").click(function(){
                 if(!isEditing){
                     $("#btnUpdateCancel").removeClass("d-none");
-                    $("#productUpdateForm input").prop('readonly', false) // 移除 readonly 屬性，讓欄位可以輸入
-                        .removeClass('form-control-plaintext') // 移除純文字樣式
-                        .addClass('form-control'); // 加上一般輸入框外框樣式
+                    $("#productUpdateForm input").prop('readonly', false) // 移除readonly
+                        .removeClass('form-control-plaintext') // 移除純文字
+                        .addClass('form-control'); // 加上輸入框
                     $("#updateProductPic").removeAttr("hidden");
                     $("#productUpdateForm textarea").prop('readonly', false) 
                         .removeClass('form-control-plaintext') 
@@ -110,8 +110,8 @@
                         url : url, 
                         type : "POST", 
                         data : formData, 
-                        processData: false,  // 設為 false告訴 jQuery 不要處理發送的資料
-                        contentType: false,  // 告訴 jQuery 不要設定 Content-Type 標頭
+                        processData: false,  // 設為false告訴jQuery不處理發送的資料
+                        contentType: false,  // 告訴jQuery不設定 Content-Type 標頭
                         success : function(response){
                             if(response.newPicUrl){
                                 $("#productImage").attr("src", response.newPicUrl + "?t=" + new Date().getTime()).show();
