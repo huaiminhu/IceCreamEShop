@@ -20,7 +20,7 @@
 <img src="docs/images/LinePay付款.jpg" alt="LinePay付款" height="800">
 
 ### Bootstrap Modal
-![首頁](docs/images/修改密碼Modal.png)
+![首頁](docs/images/修改密碼Modal.png?v=2)
 
 ## 主要功能
 
